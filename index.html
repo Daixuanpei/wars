@@ -2,28 +2,29 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>铁血战线 · Hex Front</title>
 <style>
 :root{
-  --bg:#070c0f;
-  --panel:rgba(13,20,25,.90);
-  --panel-soft:rgba(16,24,30,.72);
-  --line:#2a3b45;
-  --line-soft:rgba(120,160,180,.16);
-  --text:#e6eef2;
-  --dim:#8ba0ab;
-  --gold:#d8b25a;
-  --red:#d0574b;
-  --ok:#4fd1c5;
-  --shadow:0 12px 34px rgba(0,0,0,.55);
+  --bg:#12100b;
+  --panel:rgba(31,26,19,.93);
+  --panel-soft:rgba(39,33,24,.76);
+  --line:#5c4a32;
+  --line-soft:rgba(204,174,122,.20);
+  --text:#ebe1cc;
+  --dim:#a58f6c;
+  --gold:#c8a055;
+  --red:#a63a2c;
+  --ok:#8b9a5b;
+  --shadow:0 12px 30px rgba(0,0,0,.64);
 }
 *{box-sizing:border-box;}
 html,body{height:100%;margin:0;}
 body{
   background:
     url('bin/bg.jpg') center center / cover no-repeat fixed,
-    #06090c;
+    #100d09;
+  background-blend-mode:multiply;
   color:var(--text);
   font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,-apple-system,sans-serif;
   overflow:hidden;
@@ -32,9 +33,9 @@ body{
 body::before{
   content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
   background:
-    radial-gradient(ellipse at 50% 30%, rgba(20,32,40,.42) 0%, rgba(4,7,10,.90) 68%),
-    linear-gradient(180deg, rgba(4,7,10,.55), rgba(4,7,10,.86)),
-    repeating-linear-gradient(0deg, rgba(255,255,255,.014) 0 1px, transparent 1px 3px);
+    radial-gradient(ellipse at 50% 28%, rgba(96,72,40,.32) 0%, rgba(12,10,7,.92) 70%),
+    linear-gradient(180deg, rgba(22,17,11,.55), rgba(10,8,6,.90)),
+    repeating-linear-gradient(0deg, rgba(255,224,166,.013) 0 1px, transparent 1px 3px);
 }
 #app{position:relative;z-index:1;height:100%;}
 .view{display:none;}
@@ -43,16 +44,16 @@ body::before{
 /* ---------- 按钮 ---------- */
 .btn{
   appearance:none;cursor:pointer;border:1px solid var(--line);
-  background:linear-gradient(180deg,rgba(30,43,51,.92),rgba(20,30,37,.92));
+  background:linear-gradient(180deg,rgba(64,53,38,.94),rgba(38,31,22,.94));
   color:var(--text);font-size:15px;letter-spacing:.06em;
   padding:10px 18px;border-radius:5px;font-family:inherit;
   transition:all .16s ease;
 }
-.btn:hover{border-color:#54707f;background:linear-gradient(180deg,rgba(38,54,63,.96),rgba(24,36,44,.96));transform:translateY(-1px);}
+.btn:hover{border-color:#8a7047;background:linear-gradient(180deg,rgba(82,68,47,.96),rgba(48,40,28,.96));transform:translateY(-1px);}
 .btn:active{transform:translateY(0);}
-.btn-primary{background:linear-gradient(180deg,#7a5c21,#4a3612);border-color:#a8823a;color:#ffeec4;font-weight:600;}
-.btn-primary:hover{background:linear-gradient(180deg,#97712b,#5d4618);border-color:#d8b25a;}
-.btn-ghost{background:rgba(10,16,20,.5);}
+.btn-primary{background:linear-gradient(180deg,#7d5f24,#48341a);border-color:#b08a3c;color:#ffedc2;font-weight:600;}
+.btn-primary:hover{background:linear-gradient(180deg,#987227,#5d4618);border-color:#c8a055;}
+.btn-ghost{background:rgba(24,20,14,.55);}
 .btn-sm{padding:6px 11px;font-size:12.5px;}
 .btn:disabled{opacity:.42;cursor:not-allowed;transform:none;}
 
@@ -63,7 +64,7 @@ body::before{
   background:
     linear-gradient(180deg, rgba(5,9,12,.45) 0%, rgba(5,9,12,.80) 55%, rgba(5,9,12,.96) 100%),
     url('bin/hero.jpg') center 40% / cover no-repeat;
-  filter:saturate(.85);
+  filter:saturate(.62) sepia(.28) contrast(1.04) brightness(.94);
 }
 .menu-inner{position:relative;text-align:center;z-index:2;padding:0 20px;}
 .logo-sub{display:block;font-size:12px;letter-spacing:.42em;color:#a9bcc6;margin-bottom:14px;text-shadow:0 2px 10px #000;}
@@ -94,14 +95,14 @@ body::before{
 .auth-row{display:flex;flex-direction:column;gap:6px;margin:10px 0;}
 .auth-row label{font-size:11px;color:#7d939f;letter-spacing:.14em;}
 .auth-row input,.auth-row select{
-  font-family:inherit;font-size:13.5px;color:var(--text);background:#0a1015;
+  font-family:inherit;font-size:13.5px;color:var(--text);background:#1b1710;
   border:1px solid var(--line);border-radius:5px;padding:8px 10px;outline:none;
 }
 .auth-row input:focus{border-color:#54707f;}
 .acct-row{display:grid;grid-template-columns:58px 1fr 1fr;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);}
 .acct-row .ar-name{font-size:12.5px;color:#cfe0e7;}
 .acct-row select{
-  font-family:inherit;font-size:12.5px;color:var(--text);background:#0a1015;
+  font-family:inherit;font-size:12.5px;color:var(--text);background:#1b1710;
   border:1px solid var(--line);border-radius:4px;padding:6px 7px;
 }
 .pool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:7px;max-height:44vh;overflow:auto;margin:10px 0;}
@@ -124,7 +125,7 @@ body::before{
 #view-setup{align-items:center;justify-content:center;}
 .setup-wrap{
   width:min(700px,93vw);max-height:92vh;overflow:auto;
-  background:linear-gradient(180deg,rgba(18,26,32,.96),rgba(11,17,21,.97));
+  background:linear-gradient(180deg,rgba(44,37,26,.97),rgba(24,20,14,.98));
   border:1px solid var(--line);border-radius:10px;padding:26px 28px;box-shadow:var(--shadow);
 }
 .setup-wrap h2{margin:0 0 18px;font-size:20px;letter-spacing:.2em;color:var(--gold);font-weight:600;}
@@ -133,10 +134,10 @@ body::before{
 .seg{display:flex;gap:8px;flex-wrap:wrap;}
 .seg button{
   cursor:pointer;font-family:inherit;font-size:13.5px;color:var(--text);
-  background:rgba(9,14,18,.7);border:1px solid var(--line);border-radius:4px;
+  background:rgba(28,23,16,.75);border:1px solid var(--line);border-radius:4px;
   padding:8px 15px;transition:all .15s;
 }
-.seg button:hover{border-color:#4a6272;}
+.seg button:hover{border-color:#8a7047;}
 .seg button.on{background:rgba(216,178,90,.16);border-color:var(--gold);color:#ffeab5;}
 .hint{font-size:11.5px;color:#6d818c;margin:7px 0 0;line-height:1.6;}
 .range-row{display:flex;align-items:center;gap:14px;}
@@ -158,7 +159,7 @@ body::before{
 .fac-item span{font-size:12px;color:var(--dim);white-space:nowrap;}
 .fac-item select{
   flex:1;font-family:inherit;font-size:12.5px;color:var(--text);
-  background:#0a1015;border:1px solid var(--line);border-radius:4px;padding:5px 6px;cursor:pointer;
+  background:#1b1710;border:1px solid var(--line);border-radius:4px;padding:5px 6px;cursor:pointer;
 }
 .setup-actions{display:flex;justify-content:space-between;gap:12px;margin-top:22px;}
 
@@ -234,16 +235,16 @@ body::before{
 .i-fac{font-size:11px;color:var(--fc);letter-spacing:.1em;}
 .i-row{display:flex;justify-content:space-between;font-size:11.5px;color:#8ba0ab;letter-spacing:.04em;}
 .i-row b{color:#dfe9ee;font-weight:600;}
-.i-box{border:1px solid var(--line-soft);border-radius:6px;padding:7px 9px;background:rgba(255,255,255,.015);}
+.i-box{border:1px solid var(--line-soft);border-radius:6px;padding:7px 9px;background:rgba(120,96,58,.07);}
 .pips{display:flex;gap:3px;flex-wrap:wrap;margin-top:6px;}
-.pip{width:11px;height:11px;border-radius:2px;background:#1f2c34;border:1px solid #30424c;}
+.pip{width:11px;height:11px;border-radius:2px;background:#2b2418;border:1px solid #4b3c26;}
 .pip.on{background:linear-gradient(180deg,#ffe08a,#c9962f);border-color:#e8c46a;box-shadow:0 0 6px rgba(232,196,106,.45);}
 .i-hint{font-size:11.5px;line-height:1.65;color:#b9cbd4;}
 .i-hint.dim{color:#7d939f;}
 .i-hint .t{color:#ffe6ae;font-weight:600;display:block;margin-bottom:3px;font-size:12px;}
 #btn-use{margin-top:7px;width:100%;}
 .logbox{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:4px;}
-.logbox .cap{font-size:10px;letter-spacing:.24em;color:#5f757f;}
+.logbox .cap{font-size:10px;letter-spacing:.24em;color:#8b7752;}
 #log{flex:1 1 auto;overflow-y:auto;font-size:11px;line-height:1.6;color:#8fa6b2;}
 #log div{padding:1px 0;border-bottom:1px solid rgba(255,255,255,.025);}
 #log div:last-child{color:#e2edf2;}
@@ -272,12 +273,15 @@ body::before{
 .cell polygon{transition:fill .18s,stroke .18s;cursor:pointer;}
 .cell:hover polygon{filter:brightness(1.35);}
 .cell.sel polygon{stroke:#ffffff !important;stroke-width:3 !important;}
-.cell.move polygon{stroke:#4fd1c5 !important;stroke-width:2.6 !important;fill:rgba(79,209,197,.20) !important;animation:pl 1.6s ease-in-out infinite;}
+.cell.move polygon{stroke:#c9b072 !important;stroke-width:2.6 !important;fill:rgba(201,176,114,.20) !important;animation:pl 1.6s ease-in-out infinite;}
 .cell.atk polygon{stroke:#ff6b5c !important;stroke-width:2.6 !important;fill:rgba(255,107,92,.22) !important;animation:pl 1.2s ease-in-out infinite;}
-.cell.deploy polygon{stroke:#8ab4ff !important;stroke-width:2.6 !important;fill:rgba(138,180,255,.20) !important;animation:pl 1.6s ease-in-out infinite;}
+.cell.deploy polygon{stroke:#c98a46 !important;stroke-width:2.6 !important;fill:rgba(201,138,70,.20) !important;animation:pl 1.6s ease-in-out infinite;}
 .cell.target polygon{stroke:#ffd166 !important;stroke-width:2.8 !important;fill:rgba(255,209,102,.22) !important;animation:pl 1.2s ease-in-out infinite;}
 @keyframes pl{0%,100%{opacity:.86;}50%{opacity:1;}}
-.u-name{font-size:9px;fill:#0d1519;font-weight:700;pointer-events:none;}
+.c-city-name{font-size:9px;font-weight:800;letter-spacing:.02em;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:2.2px;stroke-linejoin:round;}
+.c-city-hp{font-size:9px;font-weight:800;}
+.city-ball{pointer-events:none;}
+.u-name{font-size:9.5px;fill:#0d1519;font-weight:700;pointer-events:none;paint-order:stroke;stroke:rgba(255,255,255,.35);stroke-width:1.6px;stroke-linejoin:round;}
 .u-stat{font-size:11px;font-weight:800;pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,.78);stroke-width:2.4px;stroke-linejoin:round;}
 .hq-lb{font-size:7.5px;fill:#0b1115;font-weight:700;pointer-events:none;}
 .hq-hp{font-size:12.5px;font-weight:800;fill:#fff;pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,.72);stroke-width:2.2px;}
@@ -320,27 +324,28 @@ body::before{
 .c-cube.op i{background:linear-gradient(180deg,#c3dbe8,#7e9cad);color:#0b1317;}
 .c-cube em{font-size:9px;font-style:normal;color:#93a9b5;letter-spacing:.02em;}
 .c-fac{margin-left:auto;font-size:10px;color:var(--fc);letter-spacing:.1em;}
-.c-name{font-size:12.5px;font-weight:700;line-height:1.2;color:#eef6fa;}
-.c-type{font-size:9.5px;color:#7d939f;letter-spacing:.02em;}
+.c-name{font-size:12.5px;font-weight:700;line-height:1.2;color:#f2e8d2;}
+.c-type{font-size:9.5px;color:#a18b64;letter-spacing:.02em;}
 .c-rule{height:1px;background:linear-gradient(90deg,rgba(216,178,90,.42),rgba(216,178,90,0));margin:1px 0;}
-.c-stats{display:flex;gap:4px;flex-wrap:wrap;font-size:10px;color:#cfe0e8;}
-.c-stats span{background:rgba(6,11,14,.85);border:1px solid #293b45;border-radius:3px;padding:1px 4px;}
-.c-stats span.rng{color:#a9d7ff;border-color:#2f4b60;}
-.c-text{font-size:10px;line-height:1.45;color:#9fb4bf;margin-top:auto;}
+.c-stats{display:flex;gap:4px;flex-wrap:wrap;font-size:10px;color:#ded0b2;}
+.c-stats span{background:rgba(18,14,9,.88);border:1px solid #4d3e29;border-radius:3px;padding:1px 4px;}
+.c-stats span.rng{color:#d9c193;border-color:#5d4a2e;}
+.c-text{font-size:10px;line-height:1.45;color:#b09b78;margin-top:auto;}
 
 /* ---------- 遮罩 ---------- */
 .overlay{
   position:fixed;inset:0;display:none;align-items:center;justify-content:center;
-  background:rgba(4,8,11,.80);backdrop-filter:blur(4px);z-index:50;padding:20px;
+  background:rgba(10,8,5,.82);backdrop-filter:blur(4px);z-index:50;padding:20px;
 }
 .overlay.active{display:flex;}
 .modal{
-  width:min(470px,92vw);background:linear-gradient(180deg,rgba(22,32,39,.98),rgba(12,19,24,.99));
-  border:1px solid #33454f;border-radius:10px;padding:22px 24px;box-shadow:var(--shadow);
+  width:min(470px,92vw);background:linear-gradient(180deg,rgba(46,38,27,.99),rgba(24,20,14,.99));
+  border:1px solid #5c4a32;border-radius:10px;padding:22px 24px;box-shadow:var(--shadow);
   animation:pop .2s ease;max-height:88vh;overflow:auto;position:relative;
 }
 @keyframes pop{from{transform:scale(.95);opacity:0;}to{transform:scale(1);opacity:1;}}
 .modal h3{margin:0 0 15px;font-size:17px;letter-spacing:.16em;color:var(--gold);font-weight:600;text-align:center;}
+.modal.modal-wide{width:min(640px,94vw);}
 .modal-btns{display:flex;flex-direction:column;gap:8px;}
 .modal-btns .btn{width:100%;}
 .row-btns{display:flex;justify-content:center;margin-top:16px;}
@@ -413,6 +418,22 @@ body::before{
 .lan-srvrow input{flex:1;min-width:0;box-sizing:border-box;background:#0a1318;border:1px solid rgba(180,205,215,.3);border-radius:5px;color:#e8f0f4;padding:7px 9px;font-size:12px;outline:none}
 .lan-srvrow input:focus{border-color:#d9c38f}
 @media(max-width:620px){.lan-grid{grid-template-columns:1fr}}
+.card{position:relative}
+.c-idx{position:absolute;right:4px;bottom:3px;min-width:16px;height:16px;line-height:16px;text-align:center;font-size:10px;font-weight:700;color:#f2e4bd;background:rgba(0,0,0,.45);border:1px solid rgba(217,195,143,.55);border-radius:4px;pointer-events:none;z-index:3}
+.card.sel .c-idx{background:#f4e6bd}
+/* ---------- 触摸设备 / iOS 适配 ---------- */
+.board-wrap{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{-webkit-text-size-adjust:100%}
+@media (pointer:coarse){
+  .btn,button{min-height:42px}
+  .btn-sm{min-height:36px}
+  .lan-code{font-size:16px;letter-spacing:.26em}
+  .lan-srvrow input{font-size:16px}
+  .tb-right .btn{padding:8px 12px}
+}
+@supports (height:100dvh){ body{height:100dvh} }
+@supports (padding:env(safe-area-inset-bottom)){ body{padding-bottom:env(safe-area-inset-bottom)} }
+
 </style>
 </head>
 <body>
@@ -509,7 +530,7 @@ body::before{
 "use strict";
 /* ==================================================================
    铁血战线 · Hex Front
-   六边格战场 + Kards 式卡牌（部署花费 / 行动花费分离）
+   六边格战场 · 卡牌驱动 · 领地争夺
    ================================================================== */
 
 /* ---------------------- 基础工具 ---------------------- */
@@ -518,6 +539,8 @@ const SZ = 26;
 const DIRS = [[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
 const MAX_KREDIT = 12;
 const HAND_LIMIT = 9;
+/* 手牌上限固定 9 张：满手时再抽牌，新牌直接进弃牌堆 */
+function handLimit(){ return HAND_LIMIT; }
 const RANGED_REACH = 99;
 const hexKey = (q,r) => q + ',' + r;
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -659,14 +682,30 @@ function esc(s){
 
 /* ---------------------- 阵营与配色 ---------------------- */
 const FACTIONS = {
-  de:  { name:'德国', short:'德', color:'#7f9dc4' },
-  kmt: { name:'中央', short:'央', color:'#e0b64d' },
-  ccp: { name:'中共', short:'共', color:'#d9594c' },
-  jp:  { name:'日本', short:'日', color:'#c47a8a' },
-  us:  { name:'美国', short:'美', color:'#6fa8dc' },
-  uk:  { name:'英国', short:'英', color:'#7fb08a' }
+  de:  { name:'德国', short:'德', color:'#7b8890' },
+  kmt: { name:'中央', short:'央', color:'#c19a45' },
+  ccp: { name:'中共', short:'共', color:'#a8402f' },
+  jp:  { name:'日本', short:'日', color:'#9c6f63' },
+  us:  { name:'美国', short:'美', color:'#8a8c5f' },
+  uk:  { name:'英国', short:'英', color:'#7d8a63' }
 };
-const FAC_KEYS = ['de','kmt','ccp'];
+const BASE_FACS = ['de','ccp','uk'];            // 初始可选阵营
+const LOCKED_FAC = 'kmt';                       // 中央：抽奖解锁
+const FAC_KEYS = BASE_FACS;                     // 兼容旧引用
+function facUnlocked(rec, k){
+  if(BASE_FACS.indexOf(k) >= 0) return true;
+  return !!(rec && rec.unlock && rec.unlock[k]);
+}
+function unlockedFacs(rec){
+  const out = BASE_FACS.slice();
+  if(facUnlocked(rec, LOCKED_FAC)) out.push(LOCKED_FAC);
+  return out;
+}
+function anyUnlock(k){
+  const all = readStore();
+  return Object.keys(all).some(n => all[n] && all[n].unlock && all[n].unlock[k]);
+}
+const DEFAULT_FACS = ['de','uk','ccp','kmt','jp','us'];
 const REWARD_FACS = ['jp','us','uk'];
 
 function rgbFromHex(hex){
@@ -1176,6 +1215,55 @@ const CARDS = [
   {id:'x_ccp_support2', exp:true, fac:'ccp', name:'群众支援',      type:'order', cost:2, effect:{k:'kredit', n:2}, text:'获得 2 个指挥点。'},
   {id:'x_ccp_sabotage', exp:true, fac:'ccp', name:'破袭战',        type:'order', cost:4, effect:{k:'destroyAll', scope:'enemy', atkMax:2}, text:'消灭所有攻击力不大于 2 的敌方单位。'},
   {id:'x_ccp_final',    exp:true, fac:'ccp', name:'总反攻',        type:'order', cost:6, effect:{k:'buffAll', atk:2, hp:2}, text:'所有友方单位获得 +2 攻击、+2 防御。'},
+  /* ===== 海战卡组（KM · 40 张，抽奖专属，不进入初始卡池） ===== */
+  {id:'km_bismarck', exp:true, fac:'de', name:'KM 俾斯麦号', type:'unit', cost:8, op:2, atk:8, hp:12, rng:'melee', kind:'ship', text:'德国海军旗舰，重炮厚甲，海战核心。'},
+  {id:'km_tirpitz', exp:true, fac:'de', name:'KM 提尔皮茨号', type:'unit', cost:7, op:2, atk:7, hp:11, rng:'melee', kind:'ship', text:'北方孤狼，压制整片海域。'},
+  {id:'km_scharnhorst', exp:true, fac:'de', name:'KM 沙恩霍斯特号', type:'unit', cost:6, op:2, atk:6, hp:9, rng:'melee', kind:'ship', text:'高速战列巡洋舰。'},
+  {id:'km_gneisenau', exp:true, fac:'de', name:'KM 格奈森瑙号', type:'unit', cost:6, op:2, atk:6, hp:8, rng:'melee', kind:'ship', text:'与沙恩霍斯特同级的姊妹舰。'},
+  {id:'km_prinz_eugen', exp:true, fac:'de', name:'KM 欧根亲王号', type:'unit', cost:5, op:2, atk:5, hp:8, rng:'melee', kind:'ship', text:'重巡洋舰，炮术精准。'},
+  {id:'km_hipper', exp:true, fac:'de', name:'KM 希佩尔海军上将号', type:'unit', cost:5, op:2, atk:5, hp:7, rng:'melee', kind:'ship', text:'重巡洋舰。'},
+  {id:'km_scheer', exp:true, fac:'de', name:'KM 舍尔海军上将号', type:'unit', cost:6, op:2, atk:6, hp:7, rng:'melee', kind:'ship', text:'袖珍战列舰，擅长破交。'},
+  {id:'km_graf_spee', exp:true, fac:'de', name:'KM 施佩伯爵号', type:'unit', cost:6, op:2, atk:6, hp:7, rng:'melee', kind:'ship', text:'袖珍战列舰。'},
+  {id:'km_deutschland', exp:true, fac:'de', name:'KM 德意志号', type:'unit', cost:5, op:2, atk:5, hp:6, rng:'melee', kind:'ship', text:'袖珍战列舰首舰。'},
+  {id:'km_lutzow', exp:true, fac:'de', name:'KM 吕佐夫号', type:'unit', cost:5, op:2, atk:5, hp:6, rng:'melee', kind:'ship', text:'由德意志号改装而来。'},
+  {id:'km_schlesien', exp:true, fac:'de', name:'KM 石勒苏益格-荷尔斯泰因号', type:'unit', cost:5, op:2, atk:5, hp:8, rng:'melee', kind:'ship', text:'老式战列舰，炮火支援稳。'},
+  {id:'km_schleswig', exp:true, fac:'de', name:'KM 施莱森号', type:'unit', cost:5, op:2, atk:5, hp:8, rng:'melee', kind:'ship', text:'老式战列舰。'},
+  {id:'km_leipzig', exp:true, fac:'de', name:'KM 莱比锡号', type:'unit', cost:4, op:1, atk:4, hp:6, rng:'melee', kind:'ship', text:'轻巡洋舰。'},
+  {id:'km_nurnberg', exp:true, fac:'de', name:'KM 纽伦堡号', type:'unit', cost:4, op:1, atk:4, hp:6, rng:'melee', kind:'ship', text:'轻巡洋舰。'},
+  {id:'km_konigsberg', exp:true, fac:'de', name:'KM 柯尼斯堡号', type:'unit', cost:4, op:1, atk:4, hp:5, rng:'melee', kind:'ship', text:'轻巡洋舰。'},
+  {id:'km_karlsruhe', exp:true, fac:'de', name:'KM 卡尔斯鲁厄号', type:'unit', cost:4, op:1, atk:4, hp:5, rng:'melee', kind:'ship', text:'轻巡洋舰。'},
+  {id:'km_emden', exp:true, fac:'de', name:'KM 埃姆登号', type:'unit', cost:3, op:1, atk:3, hp:5, rng:'melee', kind:'ship', text:'轻巡洋舰。'},
+  {id:'km_koln', exp:true, fac:'de', name:'KM 科隆号', type:'unit', cost:3, op:1, atk:3, hp:5, rng:'melee', kind:'ship', text:'轻巡洋舰。'},
+  {id:'km_z23', exp:true, fac:'de', name:'KM Z23 驱逐舰', type:'unit', cost:3, op:1, atk:3, hp:4, rng:'melee', kind:'ship', flash:true, text:'闪击。快速雷击。'},
+  {id:'km_z1', exp:true, fac:'de', name:'KM Z1 驱逐舰', type:'unit', cost:3, op:1, atk:3, hp:4, rng:'melee', kind:'ship', flash:true, text:'闪击。快速雷击。'},
+  {id:'km_u47', exp:true, fac:'de', name:'KM U-47 潜艇', type:'unit', cost:4, op:1, atk:5, hp:4, rng:'melee', kind:'ship', ambush:true, text:'伏击。潜伏突击的 U 艇。'},
+  {id:'km_u96', exp:true, fac:'de', name:'KM U-96 潜艇', type:'unit', cost:4, op:1, atk:5, hp:4, rng:'melee', kind:'ship', ambush:true, text:'伏击。狼群主力。'},
+  {id:'km_u552', exp:true, fac:'de', name:'KM U-552 潜艇', type:'unit', cost:3, op:1, atk:4, hp:4, rng:'melee', kind:'ship', ambush:true, text:'伏击。'},
+  {id:'km_u99', exp:true, fac:'de', name:'KM U-99 潜艇', type:'unit', cost:3, op:1, atk:4, hp:3, rng:'melee', kind:'ship', ambush:true, text:'伏击。'},
+  {id:'km_graf_zeppelin', exp:true, fac:'de', name:'KM 齐柏林伯爵号', type:'unit', cost:7, op:2, atk:6, hp:9, rng:'melee', kind:'ship', text:'航空母舰，制空与远程打击。'},
+  {id:'km_sey', exp:true, fac:'de', name:'KM 塞德利茨号', type:'unit', cost:7, op:2, atk:6, hp:9, rng:'melee', kind:'ship', text:'重巡改装的强袭舰。'},
+  {id:'km_raid', exp:true, fac:'de', name:'KM 破交作战', type:'order', cost:4, effect:{k:'dmg', t:'enemy', n:3}, text:'对一个敌方单位造成 3 点伤害。'},
+  {id:'km_wolfpack', exp:true, fac:'de', name:'KM 狼群出击', type:'order', cost:4, effect:{k:'dmgAll', scope:'enemy', n:2}, text:'对所有敌方单位造成 2 点伤害。'},
+  {id:'km_torpedo', exp:true, fac:'de', name:'KM 鱼雷齐射', type:'order', cost:3, effect:{k:'dmg', t:'enemy', n:3}, text:'对一个敌方单位造成 3 点伤害。'},
+  {id:'km_depth', exp:true, fac:'de', name:'KM 深水炸弹', type:'order', cost:2, effect:{k:'dmg', t:'enemy', n:2}, text:'对一个敌方单位造成 2 点伤害。'},
+  {id:'km_escort', exp:true, fac:'de', name:'KM 护航作战', type:'order', cost:3, effect:{k:'heal', t:'friendly', n:4}, text:'恢复一个友方单位 4 点防御。'},
+  {id:'km_mine', exp:true, fac:'de', name:'KM 布雷封锁', type:'order', cost:2, effect:{k:'dmgAll', scope:'enemy', n:1}, text:'对所有敌方单位造成 1 点伤害。'},
+  {id:'km_navalgun', exp:true, fac:'de', name:'KM 舰炮支援', type:'order', cost:4, effect:{k:'dmgAll', scope:'enemy', n:2}, text:'对所有敌方单位造成 2 点伤害。'},
+  {id:'km_atlantic', exp:true, fac:'de', name:'KM 大西洋突袭', type:'order', cost:5, effect:{k:'hq', n:3}, text:'对一个敌方总部造成 3 点伤害。'},
+  {id:'km_vengeance', exp:true, fac:'de', name:'KM 复仇行动', type:'order', cost:6, effect:{k:'hq', n:4}, text:'对一个敌方总部造成 4 点伤害。'},
+  {id:'km_fuel', exp:true, fac:'de', name:'KM 燃料补给', type:'order', cost:2, effect:{k:'kredit', n:2}, text:'获得 2 个指挥点。'},
+  {id:'km_radar', exp:true, fac:'de', name:'KM 雷达预警', type:'order', cost:3, effect:{k:'draw', n:2}, text:'抽 2 张牌。'},
+  {id:'km_baltic', exp:true, fac:'de', name:'KM 波罗的海舰队', type:'order', cost:5, effect:{k:'summon', name:'波罗的海水兵', atk:2, hp:3, n:2}, text:'在己方领地召唤两个 2/3 水兵。'},
+  {id:'km_convoy', exp:true, fac:'de', name:'KM 破袭船团', type:'order', cost:4, effect:{k:'discard', n:2}, text:'敌方随机弃 2 张手牌。'},
+  {id:'km_total', exp:true, fac:'de', name:'KM 大洋决战', type:'order', cost:7, effect:{k:'buffAll', atk:2, hp:2}, text:'所有友方单位获得 +2 攻击、+2 防御。'},
+
+  /* ===== 开拓者（每阵营 1 种，卡组内固定 3 张） ===== */
+  {id:'de_pioneer', fac:'de', name:'开拓者', type:'unit', cost:1, op:0, atk:0, hp:8, rng:'melee', text:'开拓者：可在所在地格建立一座新城市（与已有城市相隔 5 格以上，且周围一圈无敌方领土）。建城后本单位并入城市。'},
+  {id:'kmt_pioneer', fac:'kmt', name:'开拓者', type:'unit', cost:1, op:0, atk:0, hp:8, rng:'melee', text:'开拓者：可在所在地格建立一座新城市（与已有城市相隔 5 格以上，且周围一圈无敌方领土）。建城后本单位并入城市。'},
+  {id:'ccp_pioneer', fac:'ccp', name:'开拓者', type:'unit', cost:1, op:0, atk:0, hp:8, rng:'melee', text:'开拓者：可在所在地格建立一座新城市（与已有城市相隔 5 格以上，且周围一圈无敌方领土）。建城后本单位并入城市。'},
+  {id:'jp_pioneer', fac:'jp', name:'开拓者', type:'unit', cost:1, op:0, atk:0, hp:8, rng:'melee', text:'开拓者：可在所在地格建立一座新城市（与已有城市相隔 5 格以上，且周围一圈无敌方领土）。建城后本单位并入城市。'},
+  {id:'us_pioneer', fac:'us', name:'开拓者', type:'unit', cost:1, op:0, atk:0, hp:8, rng:'melee', text:'开拓者：可在所在地格建立一座新城市（与已有城市相隔 5 格以上，且周围一圈无敌方领土）。建城后本单位并入城市。'},
+  {id:'uk_pioneer', fac:'uk', name:'开拓者', type:'unit', cost:1, op:0, atk:0, hp:8, rng:'melee', text:'开拓者：可在所在地格建立一座新城市（与已有城市相隔 5 格以上，且周围一圈无敌方领土）。建城后本单位并入城市。'},
 ];
 const CARD_MAP = new Map(CARDS.map(c => [c.id, c]));
 const cardById = (id) => CARD_MAP.get(id);
@@ -1242,7 +1330,49 @@ function rangeOf(u){
   const k = kindOf(u);
   return KIND_RANGE[k] || 1;
 }
-function initialPool(fac){ return (FAC_CARDS[fac] || []).filter(c => !c.exp).map(c => c.id); }
+const PIONEER_IDS = { de:'de_pioneer', kmt:'kmt_pioneer', ccp:'ccp_pioneer', jp:'jp_pioneer', us:'us_pioneer', uk:'uk_pioneer' };
+function initialPool(fac){
+  const pio = PIONEER_IDS[fac];
+  const out = (FAC_CARDS[fac] || []).filter(c => !c.exp && c.id !== pio).map(c => c.id);
+  if(pio) out.push(pio, pio, pio);
+  return out;
+}
+/* 卡组里固定 3 张开拓者 */
+function ensurePioneers(deck, fac){
+  const pio = PIONEER_IDS[fac];
+  if(!pio || !CARD_MAP.has(pio) || !deck || !deck.length) return deck;
+  let have = deck.filter(id => id === pio).length;
+  if(have > 3){
+    /* 多出来的开拓者换成同阵营其他卡，保持牌堆总张数不变 */
+    const pool = initialPool(fac).filter(id => id !== pio);
+    let extra = have - 3;
+    for(let i = 0; i < deck.length && extra > 0; i++){
+      if(deck[i] === pio){ deck[i] = pool.length ? pool[rnd(pool.length)] : deck[i]; extra--; }
+    }
+    have = 3;
+  }
+  let guard = 0;
+  while(have < 3 && guard++ < 400){
+    const idx = [];
+    for(let i = 0; i < deck.length; i++) if(deck[i] !== pio) idx.push(i);
+    if(!idx.length) break;
+    deck[idx[rnd(idx.length)]] = pio;
+    have++;
+  }
+  return deck;
+}
+/* 牌堆按地图规模加成：地图越大，牌堆越长（手牌上限始终 9 张） */
+function deckBonus(radius){
+  const R = radius || 5;
+  if(R >= 17) return 60;
+  if(R >= 13) return 40;
+  if(R >= 9) return 20;
+  return 0;
+}
+function deckSizeTotal(radius, base){
+  return (base || 60) + deckBonus(radius);
+}
+
 function buildDeck(fac, size){
   const pool = initialPool(fac);
   if(!pool.length) return [];
@@ -1290,7 +1420,7 @@ function readStore(){
 }
 function writeStore(u){ try{ localStorage.setItem(USERS_KEY, JSON.stringify(u)); }catch(e){} }
 function getUser(name){ return readStore()[name] || null; }
-function saveUser(rec){ rec.upd = Date.now(); const all = readStore(); all[rec.name] = rec; writeStore(all); queueStoreWrite(); }
+function saveUser(rec){ if(!rec || !rec.name) return; rec.upd = Date.now(); const all = readStore(); all[rec.name] = rec; writeStore(all); queueStoreWrite(); }
 function sessionName(){ try{ return localStorage.getItem(SESSION_KEY) || ''; }catch(e){ return ''; } }
 function currentUser(){ const n = sessionName(); return n ? getUser(n) : null; }
 function setSession(n){ try{ if(n) localStorage.setItem(SESSION_KEY, n); else localStorage.removeItem(SESSION_KEY); }catch(e){} }
@@ -1985,6 +2115,7 @@ function registerUser(name, pass, fac){
   if(!/^[\w一-龥·\-]{2,12}$/.test(name)) return { ok:false, msg:'名称 2–12 位，可用中英文、数字、下划线' };
   if(!pass || String(pass).length < 3) return { ok:false, msg:'密码至少 3 位' };
   if(getUser(name)) return { ok:false, msg:'该名称已被注册' };
+  if(BASE_FACS.indexOf(fac) < 0 && !anyUnlock(fac)) return { ok:false, msg:'该阵营尚未解锁（中央需抽奖获得）' };
   const pool = initialPool(fac);
   const rec = { name, pass, fac, pool, exp:[], tickets:0, decks:{ '初始卡组': pool.slice() }, wins:0, created:Date.now() };
   saveUser(rec); setSession(name);
@@ -2042,12 +2173,18 @@ function grantTickets(rec, n){
   saveUser(rec);
   return n;
 }
-/* 扩展抽奖：从 108 张扩展卡中随机获得；重复卡返还 1 张抽奖券 */
+/* 扩展抽奖：8% 概率开出「中央阵营」解锁，其余为扩展卡；重复卡返还 1 张抽奖券 */
 function drawGacha(rec, n){
   const got = [];
   for(let i = 0; i < n; i++){
     if((rec.tickets || 0) <= 0) break;
     rec.tickets--;
+    if(!facUnlocked(rec, LOCKED_FAC) && Math.random() < 0.08){
+      rec.unlock = rec.unlock || {};
+      rec.unlock[LOCKED_FAC] = true;
+      got.push({ unlock:LOCKED_FAC });
+      continue;
+    }
     const card = EXP_CARDS[rnd(EXP_CARDS.length)];
     rec.exp = rec.exp || [];
     let isNew = false;
@@ -2066,6 +2203,12 @@ function showGacha(u, n){
     + '<p class="vic-sub" style="margin:0 0 10px">本次消耗 ' + got.length + ' 张抽奖券 · 剩余 ' + (u.tickets || 0) + ' 张</p>'
     + '<div class="pool-grid" style="max-height:50vh">';
   got.forEach(it => {
+    if(it.unlock){
+      h += '<div class="pool-card on" style="border-color:#c8a055"><div class="pc-n">阵营解锁：' + FACTIONS[it.unlock].name + '</div>'
+        + '<div class="pc-s">可用作初始阵营 / 游客席位</div>'
+        + '<div class="pc-t">注册或开局时即可选择「' + FACTIONS[it.unlock].name + '」。</div></div>';
+      return;
+    }
     const c = cardById(it.id);
     h += '<div class="pool-card on"><div class="pc-n">' + esc(c.name) + (it.isNew ? '' : '（重复 +1 券）') + '</div>'
       + '<div class="pc-s">' + FACTIONS[c.fac].name + ' · ' + cardBrief(c) + '</div>'
@@ -2090,6 +2233,7 @@ let toastTimer = null;
 
 function showView(name){
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  if(name === 'menu'){ try{ sessionStorage.removeItem('tx_live'); }catch(e){} }
   if(name !== 'game' && typeof hideTip === 'function') hideTip();
   if(name === 'menu' && typeof renderMenuUser === 'function') renderMenuUser();
 }
@@ -2697,25 +2841,27 @@ function newGame(cfg){
   for(let i = 0; i < cfg.count; i++){
     const seat = seats[i] || {};
     const u = seat.account ? getUser(seat.account) : null;
-    const fac = u ? u.fac : (seat.fac || FAC_KEYS[i % 3]);
+    const fac = u ? u.fac : (seat.fac || DEFAULT_FACS[i % DEFAULT_FACS.length]);
     const name = u ? u.name : '玩家' + (i + 1);
     players.push({
       id:i, name, fac, account:u ? u.name : null, deckName:u ? (seat.deck || '初始卡组') : null,
-      hp:cfg.hp, maxHp:cfg.hp, hq:{ q:0, r:0 }, alive:true,
+      hp:cfg.hp, maxHp:cfg.hp, hq:{ q:0, r:0 }, alive:true, cities:[],
       hand:[], deck:[], discard:[], kredits:0, maxKredits:0
     });
   }
   assignPlayerColors(players);
   const map = genTerrain(cells, cfg.radius, cfg.count);
   S = {
-    radius:cfg.radius, deckSize:cfg.deckSize || 50, cells, players, units:new Map(),
+    radius:cfg.radius, deckSize:deckSizeTotal(cfg.radius, cfg.deckSize), cells, players, units:new Map(),
     turnIndex:0, turnNo:0, order:[], log:[], over:false, winner:null, uid:1, started:false,
     regions:map.regions, water:map.water
   };
   const hqs = pickHQ(cfg.count, cfg.radius);
+  const usedCityNames = new Set();
   players.forEach((p, i) => {
     p.hq = { q:hqs[i].q, r:hqs[i].r };
     cells.get(hexKey(hqs[i].q, hqs[i].r)).owner = i;
+    p.cities = [{ q:hqs[i].q, r:hqs[i].r, name:cityNameOf(p, usedCityNames), hp:cfg.hp, maxHp:cfg.hp, owner:i, hq:true, taken:false }];
   });
   for(const p of players){
     for(const d of DIRS){
@@ -2733,6 +2879,7 @@ function newGame(cfg){
       p.deck = buildDeck(p.fac, S.deckSize);
     }
   }
+  for(const p of players) p.deck = ensurePioneers(p.deck, p.fac);
   for(const p of players) for(let k = 0; k < 4; k++) drawCard(p, true);
   S.log.push('战场展开：' + players.map(p => p.name + '（' + FACTIONS[p.fac].name + '）').join('、'));
   UI = { sel:null, card:null, move:new Set(), atk:new Set(), deploy:new Set(), order:new Set() };
@@ -2748,9 +2895,9 @@ function drawCard(p, silent){
     return null;
   }
   const id = p.deck.shift();
-  if(p.hand.length >= HAND_LIMIT){
+  if(p.hand.length >= handLimit()){
     p.discard.push(id);
-    if(!silent) logMsg(p.name + ' 手牌已满，' + cardById(id).name + ' 被烧毁');
+    if(!silent) logMsg(p.name + ' 手牌已满（9 张），抽到的「' + cardById(id).name + '」直接弃置');
     return null;
   }
   p.hand.push(id);
@@ -2814,7 +2961,7 @@ function renderInfo(){
     + '<div class="pips">' + pips + '</div></div>';
 
   h += '<div class="i-box"><div class="i-row"><span>牌堆</span><b>' + p.deck.length + ' 张</b></div>'
-    + '<div class="i-row" style="margin-top:4px"><span>手牌</span><b>' + p.hand.length + ' / ' + HAND_LIMIT + '</b></div></div>';
+    + '<div class="i-row" style="margin-top:4px"><span>手牌</span><b>' + p.hand.length + ' / ' + handLimit() + '</b></div></div>';
 
   // 提示区：只渲染自己的手牌 / 自己的选择
   if(!mine){
@@ -2851,13 +2998,14 @@ function renderInfo(){
         + '<div class="up-stats">'
         + '<div class="up-stat"><span>攻 击</span><b>' + u.atk + '</b></div>'
         + '<div class="up-stat"><span>防 御</span><b>' + u.hp + ' / ' + u.hpMax + '</b></div>'
-        + '<div class="up-stat"><span>行动花费</span><b>' + (u.op || 1) + '</b></div>'
+        + '<div class="up-stat"><span>行动花费</span><b>' + (u.op === 0 ? 0 : (u.op || 1)) + '</b></div>'
         + '<div class="up-stat"><span>射 程</span><b>' + rangeOf(u) + ' 格</b></div>'
         + '</div>'
         + (kws.length ? '<div class="up-kw">' + kws.map(k => '<i>' + esc(k) + '</i>').join('') + '</div>' : '')
         + '<div class="up-text">' + esc(card.text || '—') + '</div>'
         + '<div class="up-state">本回合：' + (st.length ? '<b>' + st.join(' · ') + '</b>' : '待行动')
         + (u.hasMoved ? '<br><b>移动过的单位不能攻击</b>' : '') + '</div>'
+        + (u.cardId && PIONEER_IDS[p.fac] === u.cardId ? '<button class="btn btn-primary" id="btn-found" style="width:100%;margin-top:8px">建 立 城 市</button>' : '')
         + '</div>';
     }
   } else {
@@ -2866,6 +3014,13 @@ function renderInfo(){
 
   h += '<div class="logbox"><div class="cap">战 报</div><div id="log"></div></div>';
   $('#info').innerHTML = h;
+  const bf = $('#btn-found');
+  if(bf) bf.onclick = () => {
+    if(LAN.active && LAN.role !== 'host'){ lanSend({ t:'found' }); return; }
+    const u = UI.sel !== null ? S.units.get(UI.sel) : null;
+    if(!u) return;
+    foundCity(S.players[u.owner], u);
+  };
   const bu = $('#btn-use');
   if(bu) bu.onclick = () => {
     if(LAN.active && LAN.role === 'guest'){ lanSend({ t:'use' }); return; }
@@ -2908,6 +3063,43 @@ function hoverTip(u, x, y){
   tip.style.top = py + 'px';
 }
 
+/* ---------------------- 城市图标 ---------------------- */
+/* 六边形内的城市图形：城墙 + 双塔 + 中央主楼 + 城门，总部额外插一面旗 */
+function cityIcon(cx, cy, s, col, hq){
+  const D = 'rgba(22,14,4,.92)';
+  const R = (x, y, w, h) => '<rect x="' + (cx + x) + '" y="' + (cy + y) + '" width="' + w + '" height="' + h + '" fill="' + col + '" stroke="' + D + '" stroke-width="1.1"/>';
+  let g = '<g class="city-icon">';
+  /* 城墙 */
+  g += R(-1.55 * s, 0.22 * s, 3.10 * s, 0.30 * s);
+  /* 左右塔身 */
+  g += R(-1.66 * s, -0.14 * s, 0.66 * s, 0.38 * s);
+  g += R(1.00 * s, -0.14 * s, 0.66 * s, 0.38 * s);
+  /* 塔顶垛口 */
+  g += R(-1.66 * s, -0.28 * s, 0.22 * s, 0.15 * s);
+  g += R(-1.22 * s, -0.28 * s, 0.22 * s, 0.15 * s);
+  g += R(1.00 * s, -0.28 * s, 0.22 * s, 0.15 * s);
+  g += R(1.44 * s, -0.28 * s, 0.22 * s, 0.15 * s);
+  /* 中央主楼 + 垛口 */
+  g += R(-0.52 * s, -0.70 * s, 1.04 * s, 0.96 * s);
+  g += R(-0.52 * s, -0.84 * s, 0.22 * s, 0.16 * s);
+  g += R(-0.11 * s, -0.84 * s, 0.22 * s, 0.16 * s);
+  g += R(0.30 * s, -0.84 * s, 0.22 * s, 0.16 * s);
+  /* 窗 */
+  g += '<rect x="' + (cx - 0.36 * s) + '" y="' + (cy - 0.52 * s) + '" width="' + (0.16 * s) + '" height="' + (0.18 * s) + '" fill="rgba(20,12,4,.72)"/>';
+  g += '<rect x="' + (cx + 0.20 * s) + '" y="' + (cy - 0.52 * s) + '" width="' + (0.16 * s) + '" height="' + (0.18 * s) + '" fill="rgba(20,12,4,.72)"/>';
+  /* 城门拱 */
+  g += '<path d="M ' + (cx - 0.20 * s) + ' ' + (cy + 0.52 * s)
+    + ' L ' + (cx - 0.20 * s) + ' ' + (cy + 0.34 * s)
+    + ' Q ' + cx + ' ' + (cy + 0.14 * s) + ' ' + (cx + 0.20 * s) + ' ' + (cy + 0.34 * s)
+    + ' L ' + (cx + 0.20 * s) + ' ' + (cy + 0.52 * s) + ' Z" fill="rgba(18,10,3,.88)"/>';
+  if(hq){
+    g += '<line x1="' + cx + '" y1="' + (cy - 0.84 * s) + '" x2="' + cx + '" y2="' + (cy - 1.62 * s) + '" stroke="' + D + '" stroke-width="1.4"/>';
+    g += '<polygon points="' + cx + ',' + (cy - 1.62 * s) + ' ' + (cx + 0.70 * s) + ',' + (cy - 1.42 * s) + ' ' + cx + ',' + (cy - 1.22 * s) + '" fill="' + col + '" stroke="' + D + '" stroke-width="1"/>';
+  }
+  g += '</g>';
+  return g;
+}
+
 /* ---------------------- 棋盘渲染 ---------------------- */
 function renderBoard(){
   if(!S) return;
@@ -2917,20 +3109,20 @@ function renderBoard(){
     const k = hexKey(c.q, c.r);
     const px = hexPixel(c.q, c.r);
     const ph = (c.q * 7 + c.r * 13 + 300) % 3;
-    const PLAINS = ['#86a260', '#8ba567', '#819c5c'];
-    const MTNS = ['#122f1a', '#153420', '#102a17'];
-    let fill = PLAINS[ph], stroke = 'rgba(196,214,168,0.26)', sw = 1.4;   // 平原：浅绿
+    const PLAINS = ['#9a8b48', '#a0924e', '#8f8244'];
+    const MTNS = ['#2f4a2b', '#345130', '#2a4226'];
+    let fill = PLAINS[ph], stroke = 'rgba(224,206,150,0.26)', sw = 1.4;   // 平原：干草原
     if(isWater(c)){
-      fill = isRiver(c) ? 'rgba(39,88,112,0.96)' : 'rgba(23,57,76,0.96)';
-      stroke = isRiver(c) ? 'rgba(150,213,238,0.55)' : 'rgba(120,190,220,0.5)';
+      fill = isRiver(c) ? 'rgba(72,116,108,0.96)' : 'rgba(42,84,86,0.96)';
+      stroke = isRiver(c) ? 'rgba(178,222,196,0.50)' : 'rgba(150,204,190,0.44)';
     } else if(isSnow(c)){
-      fill = '#d6e4ec'; stroke = 'rgba(255,255,255,0.92)';             // 雪山：雪白
+      fill = '#e7e0c6'; stroke = 'rgba(250,246,232,0.90)';            // 雪山：脏雪
     } else if(isMountain(c)){
-      fill = MTNS[ph]; stroke = 'rgba(146,192,154,0.38)';             // 山脉：深绿
+      fill = MTNS[ph]; stroke = 'rgba(150,196,128,0.46)';             // 山脉：深林地
     }
     if(c.owner !== null && !isWater(c) && !isMountain(c)){
       const col = pcolor(S.players[c.owner]);
-      fill = mixHex(PLAINS[ph], col, 0.32); stroke = rgba(col, 1); sw = 3.0;
+      fill = mixHex(PLAINS[ph], col, 0.46); stroke = rgba(col, 1); sw = 3.0;
     }
     let cls = 'cell';
     const showMyUi = !LAN.active || S.turnIndex === lanViewerId();
@@ -2941,6 +3133,7 @@ function renderBoard(){
       if(UI.order.has(k)) cls += ' target';
     }
 
+    const cityHere = cityAt(c.q, c.r);
     const hqP = S.players.find(p => p.hq && p.hq.q === c.q && p.hq.r === c.r);
     let tip = ['(' + c.q + ',' + c.r + ')'];
     if(isRiver(c)) tip.push('河流浅水 · 步兵/炮兵可涉水，舰船与空军可停留');
@@ -2964,42 +3157,37 @@ function renderBoard(){
       for(let w = 0; w < 2; w++){
         const ox = px.x - SZ * 0.26 + w * SZ * 0.06, oy = wy + w * SZ * 0.20;
         s += '<polyline points="' + ox + ',' + oy + ' ' + (ox + SZ * 0.14) + ',' + (oy - SZ * 0.09) + ' ' + (ox + SZ * 0.28) + ',' + oy
-          + '" fill="none" stroke="rgba(168,216,240,0.45)" stroke-width="1.6" stroke-linecap="round"/>';
+          + '" fill="none" stroke="rgba(186,226,206,0.38)" stroke-width="1.6" stroke-linecap="round"/>';
       }
+    }
+
+    if(cityHere && !c.unit){
+      const ccx = (cityHere.owner !== null && cityHere.owner !== undefined && S.players[cityHere.owner]) ? pcolor(S.players[cityHere.owner]) : '#8a7a5c';
+      s += cityIcon(px.x, px.y, SZ * 0.50, ccx, !!hqP);
     }
 
     if(isMountain(c) && !c.unit && !hqP){
       const r1 = SZ * 0.62;
       s += '<polyline points="' + (px.x - r1) + ',' + (px.y + SZ * 0.26) + ' ' + (px.x - SZ * 0.22) + ',' + (px.y - SZ * 0.24)
         + ' ' + px.x + ',' + (px.y + SZ * 0.06) + ' ' + (px.x + SZ * 0.24) + ',' + (px.y - SZ * 0.32) + ' ' + (px.x + r1) + ',' + (px.y + SZ * 0.26)
-        + '" fill="none" stroke="rgba(182,216,188,0.55)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+        + '" fill="none" stroke="rgba(170,214,150,0.55)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
     }
     if(isSnow(c) && !c.unit && !hqP){
       const tri = (cx, cy, w, h) => cx + ',' + (cy - h) + ' ' + (cx - w) + ',' + (cy + h * 0.58) + ' ' + (cx + w) + ',' + (cy + h * 0.58);
-      s += '<polygon points="' + tri(px.x - SZ * 0.08, px.y + SZ * 0.12, SZ * 0.40, SZ * 0.44) + '" fill="#ffffff" stroke="rgba(40,74,96,0.78)" stroke-width="1.8" stroke-linejoin="round"/>';
-      s += '<polygon points="' + tri(px.x + SZ * 0.30, px.y + SZ * 0.28, SZ * 0.24, SZ * 0.24) + '" fill="#ffffff" stroke="rgba(40,74,96,0.65)" stroke-width="1.4" stroke-linejoin="round"/>';
-    }
-
-    if(hqP && !c.unit){
-      const col = pcolor(hqP);
-      s += '<polygon points="' + hexPoints(px.x, px.y, SZ * 0.70) + '" fill="' + rgba(col, 0.84) + '" stroke="#f4f8fa" stroke-width="1.6"/>';
-      s += '<text class="hq-lb" x="' + px.x + '" y="' + (px.y - SZ * 0.16) + '" text-anchor="middle" dominant-baseline="middle">总部</text>';
-      s += '<text class="hq-hp" x="' + px.x + '" y="' + (px.y + SZ * 0.26) + '" text-anchor="middle" dominant-baseline="middle">' + Math.max(0, hqP.hp) + '</text>';
+      s += '<polygon points="' + tri(px.x - SZ * 0.08, px.y + SZ * 0.12, SZ * 0.40, SZ * 0.44) + '" fill="#f2ece0" stroke="rgba(86,70,46,0.72)" stroke-width="1.8" stroke-linejoin="round"/>';
+      s += '<polygon points="' + tri(px.x + SZ * 0.30, px.y + SZ * 0.28, SZ * 0.24, SZ * 0.24) + '" fill="#f2ece0" stroke="rgba(86,70,46,0.60)" stroke-width="1.4" stroke-linejoin="round"/>';
     }
 
     if(c.unit){
       const u = S.units.get(c.unit);
       if(u){
         const col = pcolor(S.players[u.owner]);
-        const nm = u.name.length > 2 ? u.name.slice(0, 2) : u.name;
+        const nm = shortName(u.name);
         const gd = u.guard;
         s += '<polygon points="' + hexPoints(px.x, px.y, SZ * 0.74) + '" fill="' + rgba(col, 0.94) + '" stroke="' + (gd ? '#ffd166' : '#070c0f') + '" stroke-width="' + (gd ? 2.8 : 1.6) + '"/>';
-        s += '<text class="u-name" x="' + px.x + '" y="' + (px.y - SZ * 0.14) + '" text-anchor="middle" dominant-baseline="middle">' + esc(nm) + '</text>';
-        const kc = { inf:'步', art:'炮', air:'空', ship:'舰' }[kindOf(u)] || '步';
-        const kcol = { inf:'#dfeaf0', art:'#ffcf9a', air:'#a9d8ff', ship:'#9fe6ff' }[kindOf(u)] || '#dfeaf0';
-        s += '<text class="rng-mark" x="' + px.x + '" y="' + (px.y + SZ * 0.02) + '" text-anchor="middle" dominant-baseline="middle" fill="' + kcol + '">' + kc + '</text>';
+        s += '<text class="u-name" x="' + px.x + '" y="' + (px.y - SZ * 0.17) + '" text-anchor="middle" dominant-baseline="middle">' + esc(nm) + '</text>';
         s += '<text class="u-stat" x="' + (px.x - SZ * 0.30) + '" y="' + (px.y + SZ * 0.40) + '" text-anchor="middle" fill="#ffd9a0">' + u.atk + '</text>';
-        s += '<text class="u-stat" x="' + (px.x + SZ * 0.30) + '" y="' + (px.y + SZ * 0.40) + '" text-anchor="middle" fill="' + (u.hp < u.hpMax ? '#ff9b8c' : '#eef7fb') + '">' + u.hp + '</text>';
+        s += '<text class="u-stat" x="' + (px.x + SZ * 0.30) + '" y="' + (px.y + SZ * 0.40) + '" text-anchor="middle" fill="' + (u.hp < u.hpMax ? '#ff9b8c' : '#f2e6cd') + '">' + u.hp + '</text>';
         if(hqP){
           s += '<circle cx="' + (px.x + SZ * 0.52) + '" cy="' + (px.y - SZ * 0.52) + '" r="' + (SZ * 0.24) + '" fill="#070c0f" stroke="' + pcolor(hqP) + '" stroke-width="1.2"/>';
           s += '<text class="hq-cn" x="' + (px.x + SZ * 0.52) + '" y="' + (px.y - SZ * 0.52) + '" text-anchor="middle" dominant-baseline="middle">' + Math.max(0, hqP.hp) + '</text>';
@@ -3009,10 +3197,37 @@ function renderBoard(){
         }
       }
     }
+    if(cityHere && c.unit){
+      const ccx = (cityHere.owner !== null && cityHere.owner !== undefined && S.players[cityHere.owner]) ? pcolor(S.players[cityHere.owner]) : '#8a7a5c';
+      s += '<polygon points="' + hexPoints(px.x, px.y, SZ * 0.88) + '" fill="none" stroke="' + ccx + '" stroke-width="2.4" stroke-dasharray="6 4" stroke-linejoin="round"/>';
+      const bx = px.x - SZ * 0.46, by = px.y - SZ * 0.40;
+      s += '<circle cx="' + bx + '" cy="' + by + '" r="' + (SZ * 0.34) + '" fill="#efe5cf" stroke="' + ccx + '" stroke-width="2"/>';
+      s += cityIcon(bx, by, SZ * 0.128, ccx, false);
+    }
     if(hqP){
       s += '<polygon points="' + hexPoints(px.x, px.y, SZ * 0.95) + '" fill="none" stroke="' + pcolor(hqP) + '" stroke-width="2.4" stroke-linejoin="round"/>';
     }
     s += '</g>';
+  }
+  /* 城市标签：拨钮式胶囊框（阵营色轨道 + 右侧圆形血钮） */
+  for(const city of cityList()){
+    const px = hexPixel(city.q, city.r);
+    const owner = (city.owner === null || city.owner === undefined) ? null : S.players[city.owner];
+    const col = owner ? pcolor(owner) : '#8a7a5c';
+    const label = (city.taken && owner) ? owner.name : city.name;
+    const hpv = Math.max(0, cityHp(city));
+    const H = SZ * 0.74, W = SZ * 2.30, R = H / 2;
+    const cy = px.y - SZ * 1.34;
+    const x0 = px.x - W / 2, y0 = cy - R;
+    const kr = R - SZ * 0.07;
+    const kx = x0 + W - R;
+    s += '<g class="city-ball">'
+      + '<rect x="' + x0 + '" y="' + y0 + '" width="' + W + '" height="' + H + '" rx="' + R + '" ry="' + R + '" fill="#120c06" stroke="' + col + '" stroke-width="2.2" opacity="0.98"/>'
+      + '<rect x="' + (x0 + 2) + '" y="' + (y0 + 2) + '" width="' + (W - 4) + '" height="' + (H - 4) + '" rx="' + (R - 2) + '" ry="' + (R - 2) + '" fill="' + rgba(col, 0.85) + '"/>'
+      + '<circle cx="' + kx + '" cy="' + cy + '" r="' + kr + '" fill="#f6eedb" stroke="rgba(0,0,0,.45)" stroke-width="1"/>'
+      + '<text x="' + (x0 + R * 0.85) + '" y="' + cy + '" text-anchor="start" dominant-baseline="middle" class="c-city-name" fill="#fffaf0" style="font-size:' + (label.length >= 5 ? 7.4 : (label.length >= 4 ? 8.2 : 9)) + 'px">' + esc(label) + '</text>'
+      + '<text x="' + kx + '" y="' + cy + '" text-anchor="middle" dominant-baseline="middle" class="c-city-hp" fill="#20160a">' + hpv + '</text>'
+      + '</g>';
   }
   s += '</svg>';
   s += '<div class="map-zoom"><button data-z="in" title="放大">+</button><button data-z="out" title="缩小">−</button><button data-z="home" title="回到总部">◎</button></div>';
@@ -3038,6 +3253,7 @@ function renderHand(){
     const isUnit = c.type === 'unit';
     const afford = c.cost <= p.kredits;
     h += '<div class="card' + (afford ? '' : ' poor') + (UI.card === idx ? ' sel' : '') + '" data-hand="' + idx + '" style="--fc:' + FACTIONS[c.fac].color + '">'
+      + '<span class="c-idx"' + (idx < 9 ? ' title="按 ' + (idx + 1) + ' 键快速选中"' : '') + '>' + (idx + 1) + '</span>'
       + '<div class="c-top">'
       +   '<span class="c-cube"><i>' + c.cost + '</i><em>' + (isUnit ? '部署' : '费用') + '</em></span>'
       +   (isUnit ? '<span class="c-cube op"><i>' + c.op + '</i><em>行动</em></span>' : '')
@@ -3070,18 +3286,112 @@ function renderLog(){
   el.innerHTML = S.log.slice(-50).map(t => '<div>' + esc(t) + '</div>').join('');
   el.scrollTop = el.scrollHeight;
 }
+/* 格内名称缩写：跳过 KM / V-1 这类番号前缀，取最关键的 2~3 个字 */
+function shortName(name){
+  const toks = String(name).split(/\s+/).filter(Boolean);
+  const pref = /^(KM|UK|US|JP|DE|IJN|RN)$/i;
+  let t = toks.find(x => !pref.test(x)) || toks[0] || '';
+  t = t.replace(/^[\-–—]+|[\-–—]+$/g, '');
+  if(/^[A-Za-z0-9\-–]+$/.test(t)){ t = t.replace(/[\-–]/g, ''); return t.length > 3 ? t.slice(0, 3) : t; }
+  return t.length > 2 ? t.slice(0, 2) : t;
+}
 function renderAll(){
   if(!S) return;
   renderTop();
   renderInfo();
   renderBoard();
   renderHand();
+  autoSaveSoon();
+  try{
+    if(S && !S.over) sessionStorage.setItem('tx_live', '1');
+    if(S && S.over){ clearAutoSave(); sessionStorage.removeItem('tx_live'); }
+  }catch(e){}
 }
 
 /* ---------------------- 目标计算 ---------------------- */
 function hqOwnerAt(q, r){
   return S.players.find(p => p.hq && p.hq.q === q && p.hq.r === r) || null;
 }
+/* ---------------------- 城市 ---------------------- */
+const CITY_NAMES = {
+  de:  ['柏林','汉堡','慕尼黑','科隆','埃森','斯图加特','纽伦堡','柯尼斯堡'],
+  uk:  ['伦敦','曼彻斯特','伯明翰','利物浦','格拉斯哥','考文垂','朴茨茅斯','谢菲尔德'],
+  ccp: ['延安','瑞金','太行','晋察冀','陕甘宁','华北平原','大别山','吕梁山'],
+  kmt: ['重庆','武汉','长沙','南京','昆明','西安','桂林','成都'],
+  jp:  ['东京','大阪','名古屋','横滨','神户','广岛','长崎','仙台'],
+  us:  ['华盛顿','纽约','芝加哥','底特律','匹兹堡','洛杉矶','旧金山','波士顿']
+};
+function cityList(){
+  const out = [];
+  for(const p of S.players) if(p.cities) out.push(...p.cities);
+  return out;
+}
+function cityAt(q, r){
+  for(const p of S.players){
+    if(!p.cities) continue;
+    for(const ci of p.cities) if(ci.q === q && ci.r === r) return ci;
+  }
+  return null;
+}
+function cityNameOf(p, used){
+  const pool = CITY_NAMES[p.fac] || ['前线'];
+  for(const n of pool) if(!used.has(n)) { used.add(n); return n; }
+  let i = 2;
+  while(used.has('新城区 ' + i)) i++;
+  used.add('新城区 ' + i);
+  return '新城区 ' + i;
+}
+/* 己方所有城市周围一圈的格子 */
+function cityRing(pid){
+  const set = new Set();
+  for(const p of S.players){
+    if(!p.cities) continue;
+    for(const ci of p.cities){
+      if(ci.owner !== pid) continue;
+      for(const d of DIRS) set.add(hexKey(ci.q + d[0], ci.r + d[1]));
+    }
+  }
+  return set;
+}
+function cityHp(city){
+  if(city.hq){
+    const p = S.players[city.owner];
+    if(p && p.hq) return p.hp;
+  }
+  return city.hp;
+}
+function canFoundCity(p, u){
+  const c = S.cells.get(hexKey(u.q, u.r));
+  if(!c) return '格子不存在';
+  if(isWater(c) || isMountain(c)) return '水域与山脉不能建城';
+  if(cityAt(u.q, u.r)) return '该格已有城市';
+  for(const city of cityList()){
+    if(hexDist({q:u.q, r:u.r}, city) < 5) return '与「' + city.name + '」相距不足 5 格';
+  }
+  for(const d of DIRS){
+    const n = S.cells.get(hexKey(u.q + d[0], u.r + d[1]));
+    if(n && n.owner !== null && n.owner !== p.id) return '周围一圈存在敌方领土';
+  }
+  return null;
+}
+function foundCity(p, u){
+  const why = canFoundCity(p, u);
+  if(why){ toast(why, true); return false; }
+  const used = new Set(cityList().map(ci => ci.name));
+  const hp = Math.max(1, Math.floor(p.maxHp / 2));
+  const city = { q:u.q, r:u.r, name:cityNameOf(p, used), hp:hp, maxHp:hp, owner:p.id, hq:false, taken:false };
+  p.cities = p.cities || [];
+  p.cities.push(city);
+  const cell = S.cells.get(hexKey(u.q, u.r));
+  if(cell && cell.owner === null) cell.owner = p.id;
+  destroyUnit(u, null, true);
+  logMsg('🏙 ' + p.name + ' 在 (' + city.q + ',' + city.r + ') 建立城市「' + city.name + '」（' + hp + ' 血）');
+  clearSel();
+  renderAll();
+  if(LAN.active && LAN.role === 'host') lanBroadcastSoon();
+  return true;
+}
+
 /* 舰船不能贴着敌方总部下水，避免直接偷家 */
 function nearEnemyHQ(c, meId){
   for(const p of S.players){
@@ -3194,12 +3504,13 @@ function computeTargets(){
     const card = cardById(id);
     if(card.type === 'unit'){
       const kind = kindOfCard(card);
+      const ring = cityRing(cur.id);
       for(const c of S.cells.values()){
         if(c.unit || hqOwnerAt(c.q, c.r)) continue;
         if(kind === 'ship'){
           if(isWater(c) && !nearEnemyHQ(c, cur.id)) UI.deploy.add(hexKey(c.q, c.r));   // 舰船只能放在水域
-        } else if(c.owner === cur.id && !isWater(c) && !isMountain(c)){
-          UI.deploy.add(hexKey(c.q, c.r));
+        } else if(c.owner === cur.id && !isWater(c) && !isMountain(c) && ring.has(hexKey(c.q, c.r)) && !cityAt(c.q, c.r)){
+          UI.deploy.add(hexKey(c.q, c.r));                                            // 陆地单位只能落在己方城市周围一圈
         }
       }
     } else {
@@ -3208,7 +3519,7 @@ function computeTargets(){
         for(const c of S.cells.values()){
           if(!c.unit) continue;
           const u = S.units.get(c.unit);
-          if(u && targetMatches(t, u, cur.id)) UI.order.add(hexKey(c.q, c.r));
+          if(u && targetMatches(t, u, cur.id) && !(u.smoke && !u.hasAttacked && !u.silenced)) UI.order.add(hexKey(c.q, c.r));
         }
       }
     }
@@ -3290,7 +3601,7 @@ function aliveOthers(p){ return S.players.filter(x => x.alive && x.id !== p.id);
 function pickEnemyPlayer(p){
   const list = aliveOthers(p);
   if(!list.length) return null;
-  list.sort((a, b) => a.hp - b.hp);
+  list.sort((a, b) => (a.hp / Math.max(1, a.maxHp)) - (b.hp / Math.max(1, b.maxHp)));
   return list[0];
 }
 function unitsInScope(p, scope){
@@ -3309,11 +3620,11 @@ function damageUnit(u, n, srcName, byPlayer){
   if(u.hp <= 0) destroyUnit(u, byPlayer ? byPlayer.id : null);
   return d;
 }
-function damageHQ(target, n, srcName){
+function damageHQ(target, n, srcName, byPlayer){
   if(!target || !target.alive) return;
   target.hp -= n;
   logMsg('「' + srcName + '」对 ' + target.name + ' 总部造成 ' + n + ' 点伤害（剩 ' + Math.max(0, target.hp) + '）');
-  if(target.hp <= 0) eliminate(target, null, '总部被摧毁');
+  if(target.hp <= 0) eliminate(target, byPlayer ? byPlayer.id : null, '总部被摧毁');
 }
 
 function runEffect(p, e, ctx){
@@ -3337,7 +3648,7 @@ function runEffect(p, e, ctx){
     }
     case 'hq': {
       const t = ctx.hqTarget || pickEnemyPlayer(p);
-      if(t) damageHQ(t, e.n, name);
+      if(t) damageHQ(t, e.n, name, p);
       break;
     }
     case 'heal': {
@@ -3501,8 +3812,10 @@ function doDeploy(p, idx, c){
   if(kind === 'ship'){
     if(!isWater(c)){ toast('舰船只能部署在水域格上', true); return; }
     if(nearEnemyHQ(c, p.id)){ toast('不能贴着敌方总部下水', true); return; }
-  } else if(c.owner !== p.id || isMountain(c) || isWater(c)){
-    toast('只能部署在己方陆地空地（山脉与水域不可部署）', true); return;
+  } else {
+    if(c.owner !== p.id || isMountain(c) || isWater(c)){ toast('只能部署在己方陆地空地（山脉与水域不可部署）', true); return; }
+    if(cityAt(c.q, c.r)){ toast('城市格不能部署单位', true); return; }
+    if(!cityRing(p.id).has(hexKey(c.q, c.r))){ toast('只能部署在己方城市（含总部）周围一圈', true); return; }
   }
   p.kredits -= card.cost;
   p.hand.splice(idx, 1);
@@ -3518,7 +3831,7 @@ function doDeploy(p, idx, c){
 
 function doMove(u, c){
   const p = S.players[S.turnIndex];
-  const need = u.op || 1;
+  const need = (u.op === 0 ? 0 : (u.op || 1));
   if(p.kredits < need){ toast('指挥点不足（移动需要 ' + need + '，当前 ' + p.kredits + '）', true); return; }
   if(u.hasMoved){ toast('该单位本回合已移动', true); return; }
   if(!UI.move.has(hexKey(c.q, c.r))) return;
@@ -3537,6 +3850,14 @@ function doMove(u, c){
   } else if(c.owner !== p.id){
     c.owner = p.id; cap = '，占领该格';
   }
+  const city = cityAt(c.q, c.r);
+  if(city && city.owner !== p.id){
+    city.owner = p.id;
+    city.taken = true;
+    if(c.owner !== p.id) c.owner = p.id;
+    cap = '，占领城市「' + city.name + '」';
+    logMsg('🏴 ' + p.name + ' 的 ' + u.name + ' 占领了「' + city.name + '」');
+  }
   u.hasMoved = true;
   const how = (kind === 'ship' && dist > 1) ? '沿水系机动' : '移动';
   logMsg(p.name + ' 的 ' + u.name + ' ' + how + '至 (' + c.q + ',' + c.r + ')' + (dist > 1 ? '（' + dist + ' 格）' : '') + cap);
@@ -3548,7 +3869,7 @@ function doMove(u, c){
 
 function doAttack(u, c){
   const p = S.players[S.turnIndex];
-  const need = u.op || 1;
+  const need = (u.op === 0 ? 0 : (u.op || 1));
   if(p.kredits < need){ toast('指挥点不足（攻击需要 ' + need + '，当前 ' + p.kredits + '）', true); return; }
   if(u.hasAttacked){ toast('该单位本回合已攻击', true); return; }
   if(u.hasMoved){ toast('该单位本回合已移动，不能再攻击', true); return; }
@@ -3613,6 +3934,7 @@ function doOrder(p, idx, c){
     if(!c || !c.unit) return;
     target = S.units.get(c.unit);
     if(!target || !targetMatches(kind, target, p.id)) return;
+    if(target.smoke && !target.hasAttacked && !target.silenced){ toast('烟幕单位行动前不能被指令指定', true); return; }
   }
   p.kredits -= card.cost;
   p.hand.splice(idx, 1);
@@ -3623,6 +3945,7 @@ function doOrder(p, idx, c){
   clearSel();
   computeTargets();
   renderAll();
+  if(!S.pending) maybeAutoEnd();
 }
 
 /* ---------------------- 阵亡 / 胜利 ---------------------- */
@@ -3640,6 +3963,12 @@ function eliminate(p, killerId, reason){
     if(c.owner === p.id){
       c.owner = killer ? killer.id : null;
       if(killer) got++;
+    }
+  }
+  for(const p2 of S.players){
+    if(!p2.cities) continue;
+    for(const ci of p2.cities){
+      if(ci.owner === p.id){ ci.owner = killer ? killer.id : null; ci.taken = true; }
     }
   }
   p.discard.push(...p.hand);
@@ -3668,7 +3997,7 @@ function checkVictory(){
 function showVictory(p){
   const color = p ? pcolor(p) : '#8ba0ab';
   let conf = '';
-  const colors = ['#ffd166','#4fd1c5','#ff7b72','#8ab4ff','#e8c46a'];
+  const colors = ['#ffd166','#c9b072','#d4705f','#9aa46b','#e8c46a'];
   for(let i = 0; i < 46; i++){
     conf += '<i style="left:' + rnd(100) + '%;animation-delay:' + (Math.random() * 2).toFixed(2) + 's;background:' + colors[i % colors.length] + '"></i>';
   }
@@ -3857,35 +4186,41 @@ function onCellClick(key){
 function bindHandClick(){
   $('#hand').onclick = (e) => {
     const el = e.target.closest('.card');
-    if(!el || !S || S.over || overlayOpen()) return;
-    if(S.pending){ toast('请先点击高亮单位结算「' + S.pending.name + '」', true); return; }
-    const idx = parseInt(el.dataset.hand, 10);
-    if(LAN.active && LAN.role !== 'host'){
-      if(S.turnIndex !== LAN.myId){ toast('等待其他玩家行动', true); return; }
-      lanSend({ t:'card', idx }); return;
-    }
-    const p = S.players[S.turnIndex];
-    const id = p.hand[idx];
-    if(!id) return;
-    const card = cardById(id);
-    if(card.cost > p.kredits){
-      toast('指挥点不足（部署需要 ' + card.cost + '，当前 ' + p.kredits + '）', true);
-      return;
-    }
-    if(UI.card === idx){ clearSel(); }
-    else{
-      UI.card = idx; UI.sel = null;
-      computeTargets();
-      if(card.type === 'unit' && UI.deploy.size === 0){
-        toast('没有可部署的己方空地，先占领更多格子', true);
-      }
-      if(card.type === 'order' && fxTargetKind(card.effect) && UI.order.size === 0){
-        toast('场上没有合法目标', true);
-      }
-    }
-    renderAll();
-    if(LAN.active && LAN.role === 'host') lanBroadcastSoon();
+    if(!el) return;
+    selectHand(parseInt(el.dataset.hand, 10));
   };
+}
+
+/* 选中手牌：鼠标点击与数字键 1~9 共用 */
+function selectHand(idx){
+  if(!S || S.over || overlayOpen()) return;
+  if(!(idx >= 0)) return;
+  if(S.pending){ toast('请先点击高亮单位结算「' + S.pending.name + '」', true); return; }
+  if(LAN.active && LAN.role !== 'host'){
+    if(S.turnIndex !== LAN.myId){ toast('等待其他玩家行动', true); return; }
+    lanSend({ t:'card', idx }); return;
+  }
+  const p = S.players[S.turnIndex];
+  const id = p.hand[idx];
+  if(!id) return;
+  const card = cardById(id);
+  if(card.cost > p.kredits){
+    toast('指挥点不足（部署需要 ' + card.cost + '，当前 ' + p.kredits + '）', true);
+    return;
+  }
+  if(UI.card === idx){ clearSel(); }
+  else{
+    UI.card = idx; UI.sel = null;
+    computeTargets();
+    if(card.type === 'unit' && UI.deploy.size === 0){
+      toast('没有可部署的己方空地，先占领更多格子', true);
+    }
+    if(card.type === 'order' && fxTargetKind(card.effect) && UI.order.size === 0){
+      toast('场上没有合法目标', true);
+    }
+  }
+  renderAll();
+  if(LAN.active && LAN.role === 'host') lanBroadcastSoon();
 }
 
 /* ---------------------- 菜单 / 存档 / 投降 ---------------------- */
@@ -3946,7 +4281,7 @@ function surrender(p, targetId){
   for(const c of S.cells.values()) if(c.owner === p.id) c.owner = t.id;
   for(const u of [...S.units.values()]) if(u.owner === p.id) destroyUnit(u, null, true);
   for(const id of p.hand){
-    if(t.hand.length < HAND_LIMIT) t.hand.push(id);
+    if(t.hand.length < handLimit()) t.hand.push(id);
     else t.discard.push(id);
   }
   p.hand = [];
@@ -4007,12 +4342,15 @@ function openLogin(){
 
 function openRegister(){
   const ov = $('#overlay');
-  const facOpts = FAC_KEYS.map(k => '<option value="' + k + '">' + FACTIONS[k].name + '</option>').join('');
+  const regFacs = BASE_FACS.slice();
+  if(anyUnlock(LOCKED_FAC)) regFacs.push(LOCKED_FAC);
+  const facOpts = regFacs.map(k => '<option value="' + k + '">' + FACTIONS[k].name + '</option>').join('');
   ov.innerHTML = '<div class="modal"><h3>注 册</h3>'
     + '<div class="auth-row"><label>名称（2–12 位，中英文 / 数字 / 下划线）</label><input id="rg-name" autocomplete="off" /></div>'
     + '<div style="font-size:11.5px;color:#8ba0ab;margin:-4px 0 8px">联机时：以 <b>_</b> 开头的名称 = 云端账号，存服务器所有设备共用；其他名称只存本机。</div>'
     + '<div class="auth-row"><label>密码（至少 3 位）</label><input id="rg-pass" type="password" /></div>'
     + '<div class="auth-row"><label>初始阵营</label><select id="rg-fac">' + facOpts + '</select></div>'
+    + '<div style="font-size:11.5px;color:#8ba0ab;margin:-4px 0 8px">初始可选：德 / 中共 / 英。中央阵营需在「卡池 → 抽奖」中开出后解锁。</div>'
     + '<div class="row-btns" style="gap:10px;display:flex">'
     + '<button class="btn btn-primary" id="rg-go">注册并登录</button>'
     + '<button class="btn btn-ghost" id="rg-back">返回</button></div></div>';
@@ -4065,6 +4403,10 @@ function renderPool(u){
   let h = '<div class="modal" style="width:min(560px,94vw)"><h3>我的卡池</h3>'
     + '<p class="vic-sub" style="text-align:center;margin:0 0 12px">' + esc(u.name) + ' · ' + FACTIONS[u.fac].name
     + ' · 胜场 ' + (u.wins || 0) + ' · 基础卡 ' + u.pool.length + ' 张 · 扩展卡 ' + (u.exp || []).length + '/' + EXP_CARDS.length + ' · 抽奖券 ' + (u.tickets || 0) + ' 张</p>'
+    + '<p style="text-align:center;font-size:11.5px;margin:-8px 0 10px;color:' + (facUnlocked(u, LOCKED_FAC) ? '#b9c98a' : '#a58f6c') + '">'
+    + '阵营：' + BASE_FACS.map(k => FACTIONS[k].name).join(' / ')
+    + (facUnlocked(u, LOCKED_FAC) ? ' / ' + FACTIONS[LOCKED_FAC].name + '（已解锁）' : '　·　中央阵营未解锁（抽奖 8% 概率开出）')
+    + '</p>'
     + '<div class="row-btns" style="gap:8px;margin:0 0 10px"><button class="btn btn-primary" id="pool-gacha">抽 奖（1 券）</button>'
     + '<button class="btn" id="pool-gacha5">五连抽（5 券）</button></div>';
 
@@ -4178,13 +4520,58 @@ function saveData(){
     cells:[...S.cells.values()].map(c => ({ q:c.q, r:c.r, owner:c.owner, t:(c.terrain === 'mountain' ? 1 : (c.terrain === 'water' ? 2 : 0)), g:c.gap ? 1 : 0, rv:c.river ? 1 : 0, s:c.snow ? 1 : 0 })),
     players:S.players.map(p => ({
       id:p.id, name:p.name, fac:p.fac, pcolor:p.pcolor, hp:p.hp, maxHp:p.maxHp, alive:p.alive,
-      hq:p.hq, hand:p.hand, deck:p.deck, discard:p.discard,
+      hq:p.hq, hand:p.hand, deck:p.deck, discard:p.discard, cities:(p.cities || []),
       kredits:p.kredits, maxKredits:p.maxKredits, account:p.account || null, deckName:p.deckName || null
     })),
     units:[...S.units.values()].map(u => ({ ...u })),
     log:S.log.slice(-80)
   };
   return data;
+}
+
+/* ---------- 自动存档：刷新 / 关闭页面后自动续局 ---------- */
+const AUTO_KEY = 'tx_auto_v1';
+let autoSaveTimer = null;
+function lanOn(){ try{ return !!(LAN && LAN.active); }catch(e){ return false; } }
+function autoSaveSoon(){
+  if(!S || S.over || lanOn()) return;
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(autoSaveNow, 500);
+}
+function autoSaveNow(){
+  if(!S || S.over || lanOn()) return false;
+  try{ localStorage.setItem(AUTO_KEY, JSON.stringify(saveData())); return true; }catch(e){ return false; }
+}
+function clearAutoSave(){ try{ localStorage.removeItem(AUTO_KEY); }catch(e){} }
+function addResumeBtn(){
+  if(document.getElementById('btn-resume')) return;
+  const host = document.querySelector('#view-menu .menu-btns');
+  if(!host) return;
+  const b = document.createElement('button');
+  b.className = 'btn btn-primary';
+  b.id = 'btn-resume';
+  b.textContent = '继续上局（自动存档）';
+  b.onclick = () => {
+    let data = null;
+    try{ data = JSON.parse(localStorage.getItem(AUTO_KEY)); }catch(e){}
+    if(data && loadGame(data, true)){ showView('game'); resetCam(); renderAll(); toast('已恢复上一局'); }
+    else toast('自动存档已失效', true);
+  };
+  host.insertBefore(b, host.firstChild);
+}
+function tryResumeAuto(){
+  let raw = null, live = false;
+  try{ raw = localStorage.getItem(AUTO_KEY); }catch(e){ return; }
+  if(!raw) return;
+  let data = null;
+  try{ data = JSON.parse(raw); }catch(e){ return; }
+  if(!data || data.over || !Array.isArray(data.players)) return;
+  try{ live = sessionStorage.getItem('tx_live') === '1'; }catch(e){}
+  if(live){
+    if(loadGame(data, true)){ showView('game'); resetCam(); renderAll(); toast('已恢复刷新前的对局'); }
+  }else{
+    addResumeBtn();
+  }
 }
 
 function saveGame(){
@@ -4209,6 +4596,14 @@ function mapSig(data){
     parts[i] = c.q + ',' + c.r + ',' + c.t + ',' + (c.g ? 1 : 0) + ',' + (c.rv ? 1 : 0) + ',' + (c.s ? 1 : 0);
   }
   return (data.radius || 9) + '|' + data.cells.length + '|' + parts.join(';');
+}
+function migrateCities(){
+  if(!S || !S.players) return;
+  const used = new Set();
+  for(const p of S.players){
+    if(Array.isArray(p.cities) && p.cities.length) { p.cities.forEach(ci => used.add(ci.name)); continue; }
+    p.cities = p.hq ? [{ q:p.hq.q, r:p.hq.r, name:cityNameOf(p, used), hp:p.maxHp, maxHp:p.maxHp, owner:p.id, hq:true, taken:false }] : [];
+  }
 }
 function loadGame(data, silent){
   if(!data || (data.v !== 1 && data.v !== 2 && data.v !== 3 && data.v !== 4 && data.v !== 5) || !Array.isArray(data.cells) || !Array.isArray(data.players)){
@@ -4237,7 +4632,7 @@ function loadGame(data, silent){
   }
   S = {
     radius:data.radius || 9,
-    deckSize:data.deckSize || 50,
+    deckSize:data.deckSize || 60,
     cells,
     players:data.players,
     units:new Map(),
@@ -4258,6 +4653,7 @@ function loadGame(data, silent){
     if(c) c.unit = u.uid;
   }
   assignPlayerColors(S.players);
+  migrateCities();
   clearSel();
   if(!silent){
     showView('game');
@@ -4513,7 +4909,7 @@ function lanStartHost(){
     const seats = [hs];
     for(let i = 1; i < count; i++){
       const gs = setup.seats[i] || {};
-      let gf = gs.fac || FAC_KEYS[i % FAC_KEYS.length];
+      let gf = gs.fac || DEFAULT_FACS[i % DEFAULT_FACS.length];
       if(gs.account){ const gu = getUser(gs.account); if(gu) gf = gu.fac; }
       seats.push({ account:null, deck:null, fac:gf });
     }
@@ -4661,6 +5057,13 @@ function lanHostMsg(m){
     lanBroadcastSoon();
     return;
   }
+  if(m.t === 'found'){
+    if(S.turnIndex !== seat) return;
+    const u = UI.sel !== null ? S.units.get(UI.sel) : null;
+    if(u && u.owner === seat) foundCity(S.players[seat], u);
+    lanBroadcastSoon();
+    return;
+  }
   if(m.t === 'use'){
     if(S.turnIndex !== seat || UI.card === null) return;
     const p = S.players[seat];
@@ -4779,7 +5182,7 @@ async function startGameFlow(){
 }
 
 /* ---------------------- 开局设置 ---------------------- */
-const setup = { count:2, hp:20, deck:50, side:15, seats:[{account:null,deck:null,fac:'de'},{account:null,deck:null,fac:'kmt'}] };
+const setup = { count:2, hp:20, deck:60, side:15, seats:[{account:null,deck:null,fac:'de'},{account:null,deck:null,fac:'uk'}] };
 
 function renderSetup(){
   let h = '';
@@ -4795,7 +5198,7 @@ function renderSetup(){
   $('#seg-hp').innerHTML = h;
 
   $('#deck-range').value = setup.deck;
-  $('#deck-val').textContent = setup.deck + ' 张';
+  $('#deck-val').textContent = setup.deck + ' 张' + (deckBonus(setup.side - 1) ? '（大图 +' + deckBonus(setup.side - 1) + ' → 实发 ' + deckSizeTotal(setup.side - 1, setup.deck) + '）' : '');
 
   h = '';
   for(const s of [6,10,15,18]){
@@ -4805,7 +5208,7 @@ function renderSetup(){
   const R = setup.side - 1;
   const total = 3 * R * (R + 1) + 1;
   $('#size-hint').textContent = '正六边形地图，半径 ' + R + ' 圈，共 ' + total + ' 格。每回合开局镜头会自动移到当前玩家大本营。'
-    + '地图边长 6 格适合 2 人快速局，10/15/18 格适合 3–6 人。山脉按人数与地图大小生成（2 人一条，多人多条或带分岔），山口不再标出，山脊上的浅绿缺口就是通道；另有湖泊与河流组成 1–3 片水域：河流为浅水，步兵/炮兵可直接涉水；湖泊为深水，只有舰船与空军能进入。配色：平原浅绿、山脉深绿、雪山雪白；山脉里 5% 的格子是雪山，任何单位都不能进入、空军也不能飞越。生成时会做连通校验：所有陆地都能被步兵、炮兵走遍，不存在四面封死的孤岛。';
+    + '地图边长 6 格适合 2 人快速局，10/15/18 格适合 3–6 人，地图越大牌堆越长（每边 6 格不加成，10 格 +20 张，15 格 +40 张，18 格 +60 张）。山脉按人数与规模生成（2 人一条，多人多条或带分岔），中段留山口通行；另有湖泊与河流组成 1–3 片水域：河流为浅水，步兵、炮兵可涉水通过；湖泊为深水，只有舰船与空军能停留。山脉约 5% 为雪山，任何单位都不能进入或飞越。每块陆地都能经山口或浅水抵达。';
 
   // 账号与卡组席位
   const me = currentUser();
@@ -4813,7 +5216,7 @@ function renderSetup(){
     const a = [];
     for(let i = 0; i < setup.count; i++){
       const old = setup.seats[i] || {};
-      a.push({ account:old.account || null, deck:old.deck || null, fac:old.fac || FAC_KEYS[i % 3] });
+      a.push({ account:old.account || null, deck:old.deck || null, fac:old.fac || DEFAULT_FACS[i % DEFAULT_FACS.length] });
     }
     setup.seats = a;
   }
@@ -4831,7 +5234,9 @@ function renderSetup(){
     if(u){
       optOpts = Object.keys(u.decks).map(d => '<option value="' + esc(d) + '"' + (s.deck === d ? ' selected' : '') + '>' + esc(d) + '</option>').join('');
     } else {
-      optOpts = FAC_KEYS.map(k => '<option value="' + k + '"' + (s.fac === k ? ' selected' : '') + '>' + FACTIONS[k].name + '</option>').join('');
+      const facList = unlockedFacs(currentUser());
+      if(facList.indexOf(s.fac) < 0 && FACTIONS[s.fac]) facList.push(s.fac);
+      optOpts = facList.map(k => '<option value="' + k + '"' + (s.fac === k ? ' selected' : '') + '>' + FACTIONS[k].name + '</option>').join('');
     }
     h += '<div class="acct-row"><span class="ar-name">玩家 ' + (i + 1) + '</span>'
       + '<select data-acct="' + i + '">' + acctOpts + '</select>'
@@ -4872,53 +5277,62 @@ function renderSetup(){
 /* ---------------------- 规则 ---------------------- */
 function openRules(){
   const ov = $('#overlay');
-  ov.innerHTML = '<div class="modal"><h3>规 则 说 明</h3><div class="rules">'
+  ov.innerHTML = '<div class="modal modal-wide"><h3>规 则 说 明</h3><div class="rules">'
     + '<h4>一、开局</h4><ul>'
-    + '<li>2–6 人同屏对战，选择总部血量、牌堆张数（50–60）与地图边长（每边 6 / 10 / 15 / 18 格，即半径 5 / 9 / 14 / 17 圈）。</li>'
-    + '<li>正六边形地图由小六边形铺成，每人总部在地图上<b>随机落位</b>，任意两个总部间距不小于 5 格（按最短路格数算），总部与周围 6 格为初始领地，其余无主。</li>'
-    + '<li>地图上会按<b>人数与地图大小</b>生成山脉：2 人一图一条；3–4 人一条主脊加 1–2 条分岔（大图则两条）；5–6 人两条（大图三条），每条都<b>蜿蜒横贯全图</b>，中段留有 1–2 格的缺口（山口，地图上不另做标记）；山脉里 5% 的格子是<b>雪山</b>（雪白，任何单位不可进入或飞越）。多个玩家的大本营会被分到山脊两侧的不同地块里。</li>'
-    + '<li>还会生成 1–3 片<b>水域</b>（湖泊与河流，数量/大小同样按人数与地图大小决定）。<b>河流</b>是浅水，步兵、炮兵可直接涉水通过；<b>湖泊</b>是深水，地面单位不能进入。地图上不再有「桥」。</li>'
-    + '<li>山脉格不能占领、不能部署，<b>只有空军单位可以停在山脉上</b>；水域格不能占领、不能部署；<b>湖泊</b>只有舰船与空军能停留，<b>河流</b>浅水可让步兵、炮兵涉水通行。</li>'
-    + '<li>开局掷骰（D6）决定行动先后，同点补掷一次。</li>'
+    + '<li>2–6 人同屏对战，可选择总部血量、牌堆张数（50–60）与地图边长（每边 6 / 10 / 15 / 18 格）。</li>'
+    + '<li>地图由正六边形铺成。各人总部<b>随机落位</b>，任意两个总部间距不小于 5 格；总部及其周围 6 格为初始领地，其余为无主地带。</li>'
+    + '<li>地图按人数与规模生成<b>山脉</b>：2 人一条山脊；3–4 人一条主脊加 1–2 条分岔；5–6 人两条。山脊蜿蜒横贯全图，中段留出 1–2 格<b>山口</b>供地面部队通行，山体约 5% 为<b>雪山</b>。各人总部通常分处山脊两侧。</li>'
+    + '<li>同时生成 1–3 片<b>水域</b>，分为<b>河流</b>（浅水）与<b>湖泊</b>（深水）。</li>'
+    + '<li><b>山脉</b>不可占领、不可部署，只有<b>空军</b>可以停留；<b>湖泊</b>只有<b>舰船</b>与<b>空军</b>可以停留；<b>河流</b>是浅水，步兵与炮兵可直接涉水通过；<b>雪山</b>任何单位都不能进入或飞越。</li>'
+    + '<li>开局掷 D6 决定行动先后，同点补掷一次。</li>'
     + '</ul>'
-    + '<h4>账号与卡池</h4><ul>'
-    + '<li>主界面可注册账号（名称 + 密码 + 初始阵营：德 / 中央 / 中共）。所有账号、卡池与卡组保存在同一个 JSON 文件里：首次点击主界面顶部的「<b>绑定用户信息保存文件</b>」会走两步——第 1 步新建一个 <b>Users.json</b>，第 2 步再选中这个文件；之后注册、改卡组、结算奖励都会自动写入（改动合并后 0.3 秒落盘）。</li>'
-    + '<li>换电脑或换浏览器时，点卡池里的「绑定用户信息保存文件」重新走这两步，或「从文件导入账号」选一份 Users.json；也可随时「导出 Users.json」备份。卡池里还能「更换保存位置」「立即保存」，以及「注销当前账号」（永久删除，需二次确认）。</li>'
-    + '<li>登录后开局：本地账号占玩家 1，其余席位再选账号或当游客；已登录玩家用自己的卡池与卡组组出战。</li>'
-    + '<li>卡池中可新建自定义组、把卡牌编入卡组，开局快速选用；每胜一场获得 5 张「扩展抽奖券」，在「卡池 → 抽奖」使用。</li>'
+    + '<h4>二、账号与卡池</h4><ul>'
+    + '<li>主界面可注册账号（名称 + 密码 + 初始阵营：<b>德 / 中共 / 英</b>）。账号、卡池与卡组保存在同一个 <b>Users.json</b> 文件中。</li>'
+    + '<li><b>中央</b>阵营需要通过抽奖解锁：每次抽奖有 8% 概率直接开出「阵营解锁：中央」，解锁后可注册中央账号，也可在游客席位中选用。</li>'
+    + '<li>点主界面顶部「绑定用户信息保存文件」选择该文件后，注册、改卡组、结算奖励都会自动写入。换设备时重新绑定，或用「从文件导入账号」「导出 Users.json」备份与迁移。</li>'
+    + '<li>登录后开局：本地账号占玩家 1，其余席位可选账号或作为游客。</li>'
+    + '<li>卡池中可新建自定义卡组并编入卡牌，开局时选用；每胜一场获得 5 张「扩展抽奖券」，在「卡池 → 抽奖」使用，抽奖除扩展卡外还可能出现中央阵营解锁。</li>'
     + '</ul>'
-    + '<h4>二、回合</h4><ul>'
-    + '<li>回合开始：抽 1 张牌，指挥点上限 +1（最多 12）并回满；视角会自动平滑移到当前玩家的大本营。</li>'
-    + '<li>卡牌标有两种花费：<b>部署</b>（打出这张牌）与<b>行动</b>（该单位每次移动或攻击）。</li>'
+    + '<h4>三、回合</h4><ul>'
+    + '<li>回合开始：抽 1 张牌，指挥点上限 +1（最多 12）并回满，视角自动移到自己总部。</li>'
+    + '<li>卡牌有两种花费：<b>部署</b>（打出这张牌）与<b>行动</b>（该单位每次移动或攻击）。</li>'
+    + '<li>手牌上限固定 9 张：手牌已满时再抽牌，抽到的牌不进手牌，直接放入弃牌堆（战报会记录）。牌堆不受 9 张限制，地图越大牌堆越长（每边 10 格 +20、15 格 +40、18 格 +60）。</li>'
+    + '<li>手牌右下角标有序号，按 <b>1</b>～<b>9</b> 键可直接选中对应手牌，再按一次取消。</li>'
     + '<li>指挥点不足会提示并拒绝操作；指挥点归零或点「结束回合」后轮到下一位。</li>'
     + '</ul>'
-    + '<h4>三、移动与战斗</h4><ul>'
-    + '<li>移动按<b>兵种</b>区分：<b>步兵、炮兵</b>一步一格，不能踏入山脉与湖泊，但可以直接涉过<b>河流浅水</b>；<b>空军</b>一步可走 1–2 格，山脉与水面都能越过、也能停；<b>舰船</b>一步一格，<b>在同一水系内可以一步到达该水系的任意一格</b>，也可以直接开上陆地。移动消耗单位的「行动」花费。<b>移动过的单位本回合不能再攻击</b>。</li>'
-    + '<li>攻击范围按兵种：<b>步兵 1 格、舰船 1 格、空军 2 格、炮兵 4 格</b>，同样消耗「行动」花费。</li>'
-    + '<li>步兵/舰船互攻时双方按攻击力同时造成伤害（重甲减伤）；空军与炮兵攻击<b>不受反击</b>；攻击总部不还手。</li>'
-    + '<li>前进格若有敌方单位，必须先打掉；有友方单位，须先挪开。总部格本身不可进入。</li>'
-    + '<li>点击己方单位，左栏会展开它的攻击/防御/射程与技能；鼠标停在敌方单位上可查看它的技能。</li>'
-    + '<li>地图较大时一屏放不下：<b>按住鼠标左键拖动可平移视野</b>，<b>滚轮缩放</b>（约 35%–220%），右下角 +/− 与 ◎（回到自己的总部）同样可用。</li>'
-    + '<li>「守护」单位会挡住射程：只要射程内有敌方守护单位，就只能先攻击它（单位外圈为金色描边）；总部相邻格若有敌方守护单位，也无法越过它直接打总部。</li>'
-    + '<li><b>山脉</b>（深绿）：不可占领、不可部署；地面单位不能踏入，<b>空军</b>（战斗机、轰炸机、运输机等，单位上标「空」）可以停在山脉格上；山脊上的浅绿缺口就是地面部队的通道，地图不另做标记。山脉中 5% 是<b>雪山</b>（雪白）：任何单位都不能进入，空军也不能飞越。平原为浅绿。<b>水域</b>：不可占领、不可部署；<b>湖泊</b>只有<b>舰船</b>（标「舰」）与<b>空军</b>能停留，地面单位不可进入；<b>河流</b>是浅水，步兵、炮兵可以涉水通过。舰船在同一水系内可一步机动到任意空水面，也可以直接开上陆地（每步 1 格）。地图生成后会做连通校验，保证每块陆地都能被步兵、炮兵经山口或河流浅水走到。<b>舰船只能部署在水域格</b>，且不能贴着敌方总部下水；部署后可以开上陆地。</li>'
+    + '<h4>四、移动与战斗</h4><ul>'
+    + '<li><b>步兵、炮兵</b>一步一格，不能踏入山脉与湖泊，可涉过河流浅水；<b>空军</b>一步 1–2 格，山脉与水面都能越过并停留；<b>舰船</b>一步一格，在同一水系内可直达任意空水面，也能开上陆地。移动消耗「行动」花费，<b>移动过的单位本回合不能再攻击</b>。</li>'
+    + '<li>射程：<b>步兵 1 格、舰船 1 格、空军 2 格、炮兵 4 格</b>，攻击同样消耗「行动」花费。</li>'
+    + '<li>步兵与舰船互攻时双方按攻击力同时造成伤害（重甲减免）；空军与炮兵攻击<b>不受反击</b>；攻击总部不还手。</li>'
+    + '<li>前进格若有敌方单位须先消灭，有友方单位须先移开；总部格不可进入。</li>'
+    + '<li>点击己方单位可查看攻击、防御、射程与技能；鼠标停在敌方单位上可查看其技能。</li>'
+    + '<li>视野操作：按住鼠标左键拖动平移，滚轮或双指缩放，右下角 +/− 与 ◎（回到自己总部）。</li>'
+    + '<li><b>守护</b>：射程内有敌方守护单位时只能先攻击它；总部相邻格有敌方守护单位时无法直接攻击总部。</li>'
+    + '<li><b>舰船</b>只能部署在空水面，且不能贴着敌方总部下水，部署后可开上陆地。</li>'
+    + '<li><b>城市</b>：每名玩家开局的总部就是第一座城市，名称取自该阵营的二战名城（德「柏林」、英「伦敦」、中共「延安」、中央「重庆」、日「东京」、美「华盛顿」）。城市上方半格有深褐色悬浮球，显示城市名与剩余血量，文字用所属玩家的阵营颜色。</li>'
+    + '<li><b>部署范围</b>：陆地单位只能部署在己方城市（含总部）周围一圈的己方空地；舰船仍只能部署在水域。</li>'
+    + '<li><b>占领城市</b>：敌方单位移动进入城市格即完成占领，悬浮球文字变为占领者名字、颜色变为占领者阵营色，城市血量保持不变。城市全部丢失不会出局，仍以总部被摧毁判定阵亡。</li>'
     + '</ul>'
-    + '<h4>四、卡牌与关键词</h4><ul>'
-    + '<li>六阵营共 410 张：基础 302 张（德国 52、日本/美国/英国/中央/中共各 50）+ 扩展 108 张（每阵营 18）。扩展卡不进入初始卡池、不会自动并入任何卡组，只能通过抽奖获得；抽到后可在自定义卡组中使用。卡面文字即实际效果。</li>'
-    + '<li><b>指令</b>：打出即结算，随后进弃牌堆，不留场；需要选目标的指令会先进入「请选择目标」状态，点地图上的合法目标结算。</li>'
+    + '<h4>五、卡牌与关键词</h4><ul>'
+    + '<li>六阵营共 456 张：基础 308 张（德国 53、日本/美国/英国/中央/中共各 51）+ 扩展 148 张（每阵营 18 + 海战 40）。扩展卡不进入初始卡池，只能通过抽奖获得，抽到后可用于自定义卡组。卡面文字即实际效果。</li>'
+    + '<li><b>指令</b>：打出即结算，随后进弃牌堆；需要选目标的指令会进入「请选择目标」状态，点地图上的合法目标结算。</li>'
     + '<li><b>部署</b>：单位进场时立即结算一次（如「部署：对一个单位造成 2 点伤害」）。</li>'
     + '<li><b>亡计</b>：该单位被消灭时结算（如「亡计：对敌方总部造成 3 点伤害」）。</li>'
-    + '<li><b>闪击</b>：进场当回合即可行动，不受「当回合不能动」限制。</li>'
-    + '<li><b>守护</b>（Kards 的 Guard）：射程内有敌方守护单位时，只能先攻击它（金色描边标记）；总部相邻格有敌方守护单位时同样无法直接攻击总部。</li>'
+    + '<li><b>闪击</b>：进场当回合即可行动。</li>'
+    + '<li><b>守护</b>：射程内存在敌方守护单位时，只能先攻击守护单位（金色描边标记）。</li>'
     + '<li><b>重甲 N</b>：每次受到伤害减少 N 点（最低 0）。</li>'
-    + '<li><b>烟幕</b>：该单位未行动（未移动也未攻击）前不能被攻击，行动后暴露。炮兵多为远程（射程 4 格）+烟幕。</li>'
-    + '<li><b>伏击</b>：被近战攻击时先手反击；若反击打死攻击者，则自己不受伤害。</li>'
+    + '<li><b>烟幕</b>：该单位行动前不能被攻击，也不能被指令指定；行动后解除。炮兵多为远程（射程 4 格）加烟幕。</li>'
+    + '<li><b>伏击</b>：被近战攻击时先手反击；若反击打死攻击者，自身不受伤害。</li>'
     + '<li><b>动员</b>：己方回合结束时该单位 +1/+1。</li>'
+    + '<li><b>开拓者</b>（部署 1、行动 0、0 攻 8 防、步兵）：每个卡组固定 3 张。选中后点「建立城市」即可在它所在格建城，条件是与所有已有城市格距 ≥5、且周围一圈没有敌方领土；新城市血量 = 总部血量的一半，并自动取名（如「汉堡」「曼彻斯特」）。建城后开拓者并入城市。</li>'
     + '<li>例：「万岁冲锋」—消灭所有攻击力不大于 4 的单位，然后结束你的回合。</li>'
     + '</ul>'
-    + '<h4>五、胜负</h4><ul>'
+    + '<h4>六、胜负</h4><ul>'
     + '<li>总部血量归零即阵亡，其全部领地归造成最后一击的玩家，其余玩家转为观战。</li>'
     + '<li>仅剩一名存活玩家时获胜，播放胜利动画后返回主界面。</li>'
     + '<li>菜单中可存档（.save 文件）、读档续局、向指定玩家投降（领地与卡牌移交对方）。</li>'
+    + '<li>快捷键：1~9 选中对应编号的手牌，0 结束回合，Esc 取消选择。</li>'
+    + '<li>自动存档：对局中会持续记录进度，刷新、关掉标签页或断电重开后重新打开本页，会直接回到原战场（同一标签页内刷新自动进入；新开标签页可在主菜单点「继续上局」）。</li>'
     + '</ul>'
     + '</div><div class="row-btns"><button class="btn btn-primary" id="rules-ok">知道了</button></div></div>';
   ov.classList.add('active');
@@ -4956,7 +5370,7 @@ function init(){
   const dr = $('#deck-range');
   dr.addEventListener('input', () => {
     setup.deck = Math.max(50, Math.min(60, parseInt(dr.value, 10) || 50));
-    $('#deck-val').textContent = setup.deck + ' 张';
+    $('#deck-val').textContent = setup.deck + ' 张' + (deckBonus(setup.side - 1) ? '（大图 +' + deckBonus(setup.side - 1) + ' → 实发 ' + deckSizeTotal(setup.side - 1, setup.deck) + '）' : '');
   });
   $('#btn-start').onclick = () => {
     if(LAN.active){ toast('内网对局请等待房主开局，或先关闭内网房间', true); return; }
@@ -4983,6 +5397,7 @@ function init(){
   });
   bw.addEventListener('pointermove', (e) => {
     if(!drag || e.pointerId !== drag.id) return;
+    if(pts.size >= 2) return;              // 双指时交给捏合缩放，不平移
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if(!drag.moved && Math.abs(dx) + Math.abs(dy) > 5){ drag.moved = true; bw.classList.add('dragging'); hideTip(); }
     if(drag.moved){
@@ -5006,6 +5421,39 @@ function init(){
     e.preventDefault();
     zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.12 : 1 / 1.12);
   }, { passive:false });
+  /* ---------- 触摸双指捏合缩放（iOS / 安卓 / 触屏 Linux） ---------- */
+  const pts = new Map();
+  let pinch = null;
+  const dist2 = () => {
+    const a = [...pts.values()];
+    if(a.length < 2) return 0;
+    return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y);
+  };
+  bw.addEventListener('pointerdown', (e) => {
+    if(e.pointerType === 'mouse') return;
+    pts.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    if(pts.size === 2){ const a = [...pts.values()]; pinch = { d:Math.hypot(a[0].x-a[1].x, a[0].y-a[1].y), done:false }; }
+  }, { passive:true });
+  bw.addEventListener('pointermove', (e) => {
+    if(!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    if(pts.size >= 2 && pinch && pinch.d > 6){
+      const d = dist2();
+      if(d > 6){
+        const a = [...pts.values()];
+        const mx = (a[0].x + a[1].x) / 2, my = (a[0].y + a[1].y) / 2;
+        zoomAt(mx, my, d / pinch.d);
+        pinch.d = d; pinch.done = true; suppressClick = true;
+      }
+    }
+  }, { passive:true });
+  const pinchEnd = (e) => {
+    pts.delete(e.pointerId);
+    if(pts.size < 2) pinch = null;
+    if(pinch && pinch.done){ setTimeout(() => { suppressClick = false; }, 120); }
+  };
+  bw.addEventListener('pointerup', pinchEnd, { passive:true });
+  bw.addEventListener('pointercancel', pinchEnd, { passive:true });
   bw.addEventListener('click', (e) => {
     const zb = e.target.closest('[data-z]');
     if(zb){
@@ -5043,6 +5491,22 @@ function init(){
   window.addEventListener('resize', () => { if(S) applyCam(); });
   bindHandClick();
   document.addEventListener('keydown', (e) => {
+    if(/^[1-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey){
+      const tag = ((document.activeElement && document.activeElement.tagName) || '').toUpperCase();
+      if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if(!S || S.over || overlayOpen()) return;
+      e.preventDefault();
+      selectHand(parseInt(e.key, 10) - 1);
+      return;
+    }
+    if((e.key === '0' || e.code === 'Numpad0') && !e.ctrlKey && !e.metaKey && !e.altKey){
+      const t0 = ((document.activeElement && document.activeElement.tagName) || '').toUpperCase();
+      if(t0 === 'INPUT' || t0 === 'TEXTAREA' || t0 === 'SELECT') return;
+      if(!S || S.over || overlayOpen()) return;
+      e.preventDefault();
+      endTurn();
+      return;
+    }
     if(e.key === 'Escape'){
       if(overlayOpen()) return;
       if(LAN.active && LAN.role === 'guest'){ try{ clearSel(); renderAll(); }catch(e){} lanSend({ t:'clear' }); return; }
@@ -5050,18 +5514,41 @@ function init(){
     }
   });
   showView('menu');
+  tryResumeAuto();
   initUserStore();
   if(new URLSearchParams(location.search).get('lan')) setTimeout(openLan, 600);
 }
-/* 内网对局中禁止 Ctrl+R / F5 刷新退出 */
-window.addEventListener('keydown', (e) => {
-  if(LAN.active && S && !S.over && (e.key === 'F5' || ((e.ctrlKey || e.metaKey) && (e.key === 'r' || e.key === 'R')))){
-    e.preventDefault();
-    toast('内网对局中禁止刷新，刷新会退出对局', true);
-  }
-});
+/* 对局中拦截刷新：Ctrl+R / Ctrl+Shift+R / F5 / Ctrl+F5 */
+function inBattle(){ return !!(S && !S.over && $('#view-game') && $('#view-game').classList.contains('active')); }
+function isRefreshKey(e){
+  const k = (e.key || '').toLowerCase();
+  const code = e.keyCode || e.which || 0;
+  if(k === 'f5' || code === 116) return true;
+  if((e.ctrlKey || e.metaKey) && (k === 'r' || code === 82)) return true;
+  return false;
+}
+document.addEventListener('keydown', (e) => {
+  if(!isRefreshKey(e)) return;
+  if(!inBattle()) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if(e.stopImmediatePropagation) e.stopImmediatePropagation();
+  autoSaveNow();
+  toast('对局中不能刷新（进度已自动存档）', true);
+}, true);
+window.addEventListener('keyup', (e) => {
+  if(!isRefreshKey(e)) return;
+  if(!inBattle()) return;
+  e.preventDefault();
+  if(e.stopImmediatePropagation) e.stopImmediatePropagation();
+}, true);
 window.addEventListener('beforeunload', (e) => {
-  if(LAN.active && S && !S.over){ e.preventDefault(); e.returnValue = ''; }
+  if(inBattle()){
+    autoSaveNow();
+    e.preventDefault();
+    e.returnValue = '对局尚未结束，确定要离开吗？';
+    return e.returnValue;
+  }
 });
 
 init();
