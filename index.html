@@ -5198,7 +5198,7 @@ function renderSetup(){
   $('#seg-hp').innerHTML = h;
 
   $('#deck-range').value = setup.deck;
-  $('#deck-val').textContent = setup.deck + ' 张' + (deckBonus(setup.side - 1) ? '（大图 +' + deckBonus(setup.side - 1) + ' → 实发 ' + deckSizeTotal(setup.side - 1, setup.deck) + '）' : '');
+  $('#deck-val').textContent = setup.deck + ' 张';
 
   h = '';
   for(const s of [6,10,15,18]){
@@ -5370,7 +5370,7 @@ function init(){
   const dr = $('#deck-range');
   dr.addEventListener('input', () => {
     setup.deck = Math.max(50, Math.min(60, parseInt(dr.value, 10) || 50));
-    $('#deck-val').textContent = setup.deck + ' 张' + (deckBonus(setup.side - 1) ? '（大图 +' + deckBonus(setup.side - 1) + ' → 实发 ' + deckSizeTotal(setup.side - 1, setup.deck) + '）' : '');
+    $('#deck-val').textContent = setup.deck + ' 张';
   });
   $('#btn-start').onclick = () => {
     if(LAN.active){ toast('内网对局请等待房主开局，或先关闭内网房间', true); return; }
