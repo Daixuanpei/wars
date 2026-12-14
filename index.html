@@ -100,6 +100,7 @@ body::before{
 }
 .auth-row input:focus{border-color:#54707f;}
 .acct-row{display:grid;grid-template-columns:58px 1fr 1fr;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.acct-row.four{grid-template-columns:58px 1.05fr .82fr 1.15fr;}
 .acct-row .ar-name{font-size:12.5px;color:#cfe0e7;}
 .acct-row select{
   font-family:inherit;font-size:12.5px;color:var(--text);background:#1b1710;
@@ -2475,7 +2476,12 @@ function pickWorldHQ(n, players){
     const fac = players && players[i] ? players[i].fac : null;
     const own = WORLD_ANCHORS.filter(a => a.fac === fac && usedA.indexOf(a) < 0);
     let pick = null;
-    for(const a of own){                       // 1) 本阵营名城，避开紧贴
+    const pin = players && players[i] ? players[i].cityPin : null;   // 开局界面自选的大本营城市
+    if(pin){
+      const a = WORLD_ANCHORS.filter(x => x.name === pin && usedA.indexOf(x) < 0)[0];
+      if(a){ const cell = worldCellNear(a.lon, a.lat); if(cell) pick = { a, cell }; }
+    }
+    if(!pick) for(const a of own){                       // 1) 本阵营名城，避开紧贴
       const cell = worldCellNear(a.lon, a.lat);
       if(!cell) continue;
       if(!chosen.length || distTo(cell) >= 2){ pick = { a, cell }; break; }
@@ -3104,7 +3110,7 @@ function newGame(cfg){
     const name = u ? u.name : '玩家' + (i + 1);
     players.push({
       id:i, name, fac, account:u ? u.name : null, deckName:u ? (seat.deck || '初始卡组') : null,
-      hp:hp0, maxHp:hp0, hq:{ q:0, r:0 }, alive:true, cities:[],
+      hp:hp0, maxHp:hp0, hq:{ q:0, r:0 }, alive:true, cities:[], cityPin:seat.city || null,
       hand:[], deck:[], discard:[], kredits:0, maxKredits:0
     });
   }
@@ -3878,7 +3884,7 @@ function computeTargets(){
         for(const c of S.cells.values()){
           if(!c.unit) continue;
           const u = S.units.get(c.unit);
-          if(u && targetMatches(t, u, cur.id) && !(u.smoke && !u.hasAttacked && !u.silenced)) UI.order.add(hexKey(c.q, c.r));
+          if(u && targetMatches(t, u, cur.id)) UI.order.add(hexKey(c.q, c.r));   // 指令不受烟幕限制
         }
       }
     }
@@ -4328,7 +4334,6 @@ function doOrder(p, idx, c){
     if(!c || !c.unit) return;
     target = S.units.get(c.unit);
     if(!target || !targetMatches(kind, target, p.id)) return;
-    if(target.smoke && !target.hasAttacked && !target.silenced){ toast('烟幕单位行动前不能被指令指定', true); return; }
   }
   p.kredits -= card.cost;
   p.hand.splice(idx, 1);
@@ -5310,7 +5315,7 @@ function lanStartHost(){
       const gs = setup.seats[i] || {};
       let gf = gs.fac || DEFAULT_FACS[i % DEFAULT_FACS.length];
       if(gs.account){ const gu = getUser(gs.account); if(gu) gf = gu.fac; }
-      seats.push({ account:null, deck:null, fac:gf });
+      seats.push({ account:null, deck:null, fac:gf, city:(setup.world ? (gs.city || null) : null) });
     }
     newGame({
       count:count, hp:setup.hp, radius:setup.side - 1, world:!!setup.world, deckSize:setup.deck, seats:seats, era:setup.era
@@ -5581,7 +5586,7 @@ async function startGameFlow(){
 }
 
 /* ---------------------- 开局设置 ---------------------- */
-const setup = { count:2, hp:20, deck:60, side:15, world:false, era:'standard', seats:[{account:null,deck:null,fac:'de'},{account:null,deck:null,fac:'uk'}] };
+const setup = { count:2, hp:20, deck:60, side:15, world:false, era:'standard', seats:[{account:null,deck:null,fac:'de',city:null},{account:null,deck:null,fac:'uk',city:null}] };
 
 function renderSetup(){
   let h = '';
@@ -5606,7 +5611,7 @@ function renderSetup(){
   h += '<button data-mode="1" class="' + (setup.world ? 'on' : '') + '">World 世界地图</button>';
   $('#seg-mode').innerHTML = h;
   $('#mode-hint').textContent = setup.world
-    ? 'World 模式：111×62 格的世界地图，用真实海岸线数据复刻地球（含南极洲），并区分山脉、雪山、河流、沙漠、丛林、苔原；每人牌堆固定 160 张，抽空不扣血，弃牌堆自动洗回。'
+    ? 'World 模式：111×62 格的世界地图，用真实海岸线数据复刻地球（含南极洲），并区分山脉、雪山、河流、沙漠、丛林、苔原；每人牌堆固定 160 张，抽空不扣血，弃牌堆自动洗回。每个席位可在下方自选大本营城市（即国家），不选则按阵营自动落位。'
     : '标准模式：正六边形地图，按人数随机生成山脉与水域。';
 
   h = '';
@@ -5637,7 +5642,7 @@ function renderSetup(){
     const a = [];
     for(let i = 0; i < setup.count; i++){
       const old = setup.seats[i] || {};
-      a.push({ account:old.account || null, deck:old.deck || null, fac:old.fac || DEFAULT_FACS[i % DEFAULT_FACS.length] });
+      a.push({ account:old.account || null, deck:old.deck || null, fac:old.fac || DEFAULT_FACS[i % DEFAULT_FACS.length], city:old.city || null });
     }
     setup.seats = a;
   }
@@ -5659,9 +5664,20 @@ function renderSetup(){
       if(facList.indexOf(s.fac) < 0 && FACTIONS[s.fac]) facList.push(s.fac);
       optOpts = facList.map(k => '<option value="' + k + '"' + (s.fac === k ? ' selected' : '') + '>' + FACTIONS[k].name + '</option>').join('');
     }
-    h += '<div class="acct-row"><span class="ar-name">玩家 ' + (i + 1) + '</span>'
+    let citySel = '';
+    if(setup.world){
+      const usedCity = {};
+      setup.seats.forEach((x, k) => { if(k !== i && x.city) usedCity[x.city] = 1; });
+      let co = '<option value="">大本营：自动</option>';
+      for(const a of WORLD_ANCHORS){
+        co += '<option value="' + esc(a.name) + '"' + (s.city === a.name ? ' selected' : '') + (usedCity[a.name] ? ' disabled' : '') + '>'
+          + esc(a.name) + (a.fac && FACTIONS[a.fac] ? ' · ' + FACTIONS[a.fac].name : ' · 中立') + '</option>';
+      }
+      citySel = '<select data-city="' + i + '" title="自选大本营城市（World 模式）">' + co + '</select>';
+    }
+    h += '<div class="acct-row' + (setup.world ? ' four' : '') + '"><span class="ar-name">玩家 ' + (i + 1) + '</span>'
       + '<select data-acct="' + i + '">' + acctOpts + '</select>'
-      + '<select data-opt="' + i + '">' + optOpts + '</select></div>';
+      + '<select data-opt="' + i + '">' + optOpts + '</select>' + citySel + '</div>';
   }
   $('#acct-list').innerHTML = h;
 
@@ -5689,6 +5705,15 @@ function renderSetup(){
       setup.seats[i].deck = null;
       const u = val ? getUser(val) : null;
       if(u) setup.seats[i].fac = u.fac;
+      renderSetup();
+    };
+  });
+  $('#acct-list').querySelectorAll('[data-city]').forEach(sl => {
+    sl.onchange = () => {
+      const i = parseInt(sl.dataset.city, 10);
+      const val = sl.value || null;
+      if(val) setup.seats.forEach((s, k) => { if(k !== i && s.city === val) s.city = null; });
+      setup.seats[i].city = val;
       renderSetup();
     };
   });
@@ -5734,7 +5759,7 @@ function openRules(){
     + '<li>前进格若有敌方单位须先消灭，有友方单位须先移开；总部格不可进入。</li>'
     + '<li>点击己方单位可查看攻击、防御、射程与技能；鼠标停在敌方单位上可查看其技能。</li>'
     + '<li>视野操作：按住鼠标左键拖动平移，滚轮或双指缩放，右下角 +/− 与 ◎（回到自己总部）。</li>'
-    + '<li><b>World 世界地图</b>：开局界面把「地图模式」切到 World，即得到 111 列 × 62 行、约 6900 格（含南极洲）的六边形世界图，按真实经纬度铺出各大洲与海洋，并区分山脉、雪山、河流、沙漠、丛林、苔原；大本营落在各阵营的二战名城（柏林、伦敦、北平、南京、东京、华盛顿…）。牌堆固定 160 张，抽空时自动把弃牌堆洗回，弃牌堆也空了就重新备牌，不扣血也不会崩盘。</li>'
+    + '<li><b>World 世界地图</b>：开局界面把「地图模式」切到 World，即得到 111 列 × 62 行、约 6900 格（含南极洲）的六边形世界图，按真实经纬度铺出各大洲与海洋，并区分山脉、雪山、河流、沙漠、丛林、苔原；大本营落在各阵营的二战名城（柏林、伦敦、北平、南京、东京、华盛顿…）。<b>国家可自由选择</b>：每个席位都能在开局界面单独指定大本营城市（共 20 座二战名城，德/英/中共/中央/日/美及莫斯科、布宜诺斯艾利斯等中立城市），同一座城不可重复，不指定则按阵营自动落位。牌堆固定 160 张，抽空时自动把弃牌堆洗回，弃牌堆也空了就重新备牌，不扣血也不会崩盘。</li>'
     + '<li><b>守护</b>：射程内有敌方守护单位时只能先攻击它；总部相邻格有敌方守护单位时无法直接攻击总部。</li>'
     + '<li><b>舰船</b>只能部署在<b>己方总部或城市相邻的空海域</b>（内陆阵营没有任何港口时，改在己方沿海领地相邻海域下水），且不能贴着敌方总部下水。</li>'
     + '<li><b>城市</b>：每名玩家开局的总部就是第一座城市，名称取自该阵营的二战名城（德「柏林」、英「伦敦」、中共「延安」、中央「重庆」、日「东京」、美「华盛顿」）。城市上方半格有深褐色悬浮球，显示城市名与剩余血量，文字用所属玩家的阵营颜色。</li>'
@@ -5750,7 +5775,7 @@ function openRules(){
     + '<li><b>闪击</b>：进场当回合即可行动。</li>'
     + '<li><b>守护</b>：射程内存在敌方守护单位时，只能先攻击守护单位（金色描边标记）。</li>'
     + '<li><b>重甲 N</b>：每次受到伤害减少 N 点（最低 0）。</li>'
-    + '<li><b>烟幕</b>：该单位行动前不能被攻击，也不能被指令指定；行动后解除。炮兵多为远程（射程 4 格）加烟幕。</li>'
+    + '<li><b>烟幕</b>：该单位行动前不能被攻击，行动后解除（指令不受烟幕限制，可直接指定）；炮兵多为远程（射程 4 格）加烟幕。</li>'
     + '<li><b>伏击</b>：被近战攻击时先手反击；若反击打死攻击者，自身不受伤害。</li>'
     + '<li><b>动员</b>：己方回合结束时该单位 +1/+1。</li>'
     + '<li><b>开拓者</b>（部署 1、行动 0、0 攻 8 防、步兵）：每个卡组固定 3 张。选中后点「建立城市」即可在它所在格建城，条件是与所有已有城市格距 ≥5、且周围一圈没有敌方领土；新城市血量 = 总部血量的一半，并自动取名（如「汉堡」「曼彻斯特」）。建城后开拓者并入城市。</li>'
@@ -5806,7 +5831,7 @@ function init(){
     if(LAN.active){ toast('内网对局请等待房主开局，或先关闭内网房间', true); return; }
     newGame({
       count:setup.count, hp:setup.hp, radius:setup.side - 1, world:!!setup.world, era:setup.era,
-      deckSize:setup.deck, seats:setup.seats.map(s => ({ account:s.account, deck:s.deck, fac:s.fac }))
+      deckSize:setup.deck, seats:setup.seats.map(s => ({ account:s.account, deck:s.deck, fac:s.fac, city:(setup.world ? (s.city || null) : null) }))
     });
     startGameFlow();
   };
