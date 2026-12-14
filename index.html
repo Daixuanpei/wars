@@ -481,7 +481,17 @@ html,body{-webkit-text-size-adjust:100%}
           <input type="range" id="deck-range" min="50" max="60" step="1" value="50" />
           <span class="range-val" id="deck-val">50 张</span>
         </div>
-        <p class="hint">每位玩家独立的牌堆，拖动滑块在 50–60 张之间选择。</p>
+        <p class="hint">每位玩家独立的牌堆；World 模式固定 160 张，标准模式用滑块在 50–60 张之间选择。</p>
+      </div>
+      <div class="field">
+        <label>地图模式</label>
+        <div class="seg" id="seg-mode"></div>
+        <p class="hint" id="mode-hint"></p>
+      </div>
+      <div class="field">
+        <label>时代（进入地图前先选节奏）</label>
+        <div class="seg" id="seg-era"></div>
+        <p class="hint" id="era-hint"></p>
       </div>
       <div class="field">
         <label>地图边长（正六边形每条边上小格数）</label>
@@ -584,6 +594,7 @@ const CAM = { x:0, y:0, z:0.9 };
 const CAM_MIN = 0.35, CAM_MAX = 2.2;
 
 function boardHalf(){
+  if(S && S.extent) return { w: S.extent.w / 2 + SZ * 1.2, h: S.extent.h / 2 + SZ * 1.2 };
   const R = (S && S.radius) || 9;
   return { w: Math.sqrt(3) * SZ * R + SZ * 1.25, h: 1.5 * SZ * R + SZ * 1.25 };
 }
@@ -598,7 +609,24 @@ function minZoom(){
   const bw = document.getElementById('board-wrap');
   const pw = (bw && bw.clientWidth) || 900;
   const ph = (bw && bw.clientHeight) || 520;
+  /* 世界地图格子多，缩到最小也要能看全图 */
+  if(S && S.world) return Math.max(0.08, Math.min(2.0, Math.min(pw / (2 * b.w), ph / (2 * b.h))));
   return Math.max(0.3, Math.min(2.0, Math.min(pw / (2 * b.w), ph / (2 * b.h))));
+}
+/* 最大放大倍数：世界地图格数多，允许一直放大到单格占满视野 */
+function maxZoom(){
+  const mn = minZoom();
+  if(S && S.world) return Math.max(CAM_MAX, mn * 16);
+  return Math.max(CAM_MAX, mn * 1.6);
+}
+/* World 地图的默认视野：整张世界图铺满屏幕 */
+function worldZoom(){
+  return minZoom();
+}
+/* 回合开始的镜头：直接拉到本回合玩家的大本营 */
+function turnZoom(){
+  if(!(S && S.world)) return Math.min(1.9, Math.max(minZoom(), 1.35));
+  return Math.max(minZoom(), Math.min(maxZoom(), minZoom() * 6));
 }
 function clampCam(){
   const b = boardHalf(), v = camSize();
@@ -611,6 +639,7 @@ function applyCam(){
   const svg = document.getElementById('board');
   if(!svg) return;
   if(CAM.z < minZoom()) CAM.z = minZoom();
+  if(CAM.z > maxZoom()) CAM.z = maxZoom();
   clampCam();
   const v = camSize();
   svg.setAttribute('viewBox', (CAM.x - v.w / 2).toFixed(1) + ' ' + (CAM.y - v.h / 2).toFixed(1) + ' '
@@ -622,7 +651,9 @@ function resetCam(){
   camAnim++;
   const bw = document.getElementById('board-wrap');
   const pw = (bw && bw.clientWidth) || 900;
-  CAM.z = Math.max(0.55, Math.min(1.0, pw / (18 * Math.sqrt(3) * SZ)));
+  const zOf = () => (S && S.world) ? worldZoom() : Math.max(0.55, Math.min(1.0, pw / (18 * Math.sqrt(3) * SZ)));
+  /* World 地图：默认铺满整张世界图，滚轮可放大细看 */
+  CAM.z = zOf();
   const me = S && S.players[0];
   if(me && me.hq){
     const px = hexPixel(me.hq.q, me.hq.r);
@@ -631,6 +662,12 @@ function resetCam(){
     CAM.x = 0; CAM.y = 0;
   }
   applyCam();
+  /* 切换视图当刻棋盘可能还没量出尺寸，布局稳定后补算几次，确保整图真的铺满 */
+  const token = camAnim;
+  [0, 80, 250, 600].forEach(ms => setTimeout(() => {
+    if(token !== camAnim) return;
+    if(Math.abs(zOf() - CAM.z) > 1e-3){ CAM.z = zOf(); applyCam(); }
+  }, ms));
 }
 
 /* 镜头平滑移动到指定玩家大本营 */
@@ -654,9 +691,10 @@ function animateCam(tx, ty, tz){
 function focusHQ(p){
   if(!S || !p || !p.hq) return;
   const px = hexPixel(p.hq.q, p.hq.r);
-  // 稍微拉近一点，让「换人」时镜头是真的在移动，而不是整图都在视野里
-  const tz = Math.min(1.9, Math.max(minZoom(), 1.35));
-  animateCam(px.x, px.y, tz);
+  // 回合开始：直接把镜头拉到本回合玩家的大本营（不做补间，避免首帧还在全图）
+  camAnim++;
+  CAM.x = px.x; CAM.y = px.y; CAM.z = turnZoom();
+  applyCam();
 }
 function zoomAt(clientX, clientY, factor){
   if(!S) return;
@@ -668,7 +706,7 @@ function zoomAt(clientX, clientY, factor){
   const mx = clientX - r.left, my = clientY - r.top;
   const wx = CAM.x + (mx - v.pw / 2) / CAM.z;
   const wy = CAM.y + (my - v.ph / 2) / CAM.z;
-  const z2 = Math.max(minZoom(), Math.min(CAM_MAX, CAM.z * factor));
+  const z2 = Math.max(minZoom(), Math.min(maxZoom(), CAM.z * factor));
   if(Math.abs(z2 - CAM.z) < 1e-3) return;
   CAM.z = z2;
   const v2 = camSize();
@@ -1216,7 +1254,7 @@ const CARDS = [
   {id:'x_ccp_sabotage', exp:true, fac:'ccp', name:'破袭战',        type:'order', cost:4, effect:{k:'destroyAll', scope:'enemy', atkMax:2}, text:'消灭所有攻击力不大于 2 的敌方单位。'},
   {id:'x_ccp_final',    exp:true, fac:'ccp', name:'总反攻',        type:'order', cost:6, effect:{k:'buffAll', atk:2, hp:2}, text:'所有友方单位获得 +2 攻击、+2 防御。'},
   /* ===== 海战卡组（KM · 40 张，抽奖专属，不进入初始卡池） ===== */
-  {id:'km_bismarck', exp:true, fac:'de', name:'KM 俾斯麦号', type:'unit', cost:8, op:2, atk:8, hp:12, rng:'melee', kind:'ship', text:'德国海军旗舰，重炮厚甲，海战核心。'},
+  {id:'km_bismarck', exp:true, fac:'de', name:'KM 俾斯麦号', type:'order', cost:10, effect:{k:'hqOne', n:8}, text:'对 1 个总部造成 8 点伤害。'},
   {id:'km_tirpitz', exp:true, fac:'de', name:'KM 提尔皮茨号', type:'unit', cost:7, op:2, atk:7, hp:11, rng:'melee', kind:'ship', text:'北方孤狼，压制整片海域。'},
   {id:'km_scharnhorst', exp:true, fac:'de', name:'KM 沙恩霍斯特号', type:'unit', cost:6, op:2, atk:6, hp:9, rng:'melee', kind:'ship', text:'高速战列巡洋舰。'},
   {id:'km_gneisenau', exp:true, fac:'de', name:'KM 格奈森瑙号', type:'unit', cost:6, op:2, atk:6, hp:8, rng:'melee', kind:'ship', text:'与沙恩霍斯特同级的姊妹舰。'},
@@ -1249,8 +1287,8 @@ const CARDS = [
   {id:'km_escort', exp:true, fac:'de', name:'KM 护航作战', type:'order', cost:3, effect:{k:'heal', t:'friendly', n:4}, text:'恢复一个友方单位 4 点防御。'},
   {id:'km_mine', exp:true, fac:'de', name:'KM 布雷封锁', type:'order', cost:2, effect:{k:'dmgAll', scope:'enemy', n:1}, text:'对所有敌方单位造成 1 点伤害。'},
   {id:'km_navalgun', exp:true, fac:'de', name:'KM 舰炮支援', type:'order', cost:4, effect:{k:'dmgAll', scope:'enemy', n:2}, text:'对所有敌方单位造成 2 点伤害。'},
-  {id:'km_atlantic', exp:true, fac:'de', name:'KM 大西洋突袭', type:'order', cost:5, effect:{k:'hq', n:3}, text:'对一个敌方总部造成 3 点伤害。'},
-  {id:'km_vengeance', exp:true, fac:'de', name:'KM 复仇行动', type:'order', cost:6, effect:{k:'hq', n:4}, text:'对一个敌方总部造成 4 点伤害。'},
+  {id:'km_atlantic', exp:true, fac:'de', name:'KM 大西洋突袭', type:'order', cost:5, effect:{k:'hqOne', n:3}, text:'对一个敌方总部造成 3 点伤害。'},
+  {id:'km_vengeance', exp:true, fac:'de', name:'KM 复仇行动', type:'order', cost:6, effect:{k:'hqOne', n:4}, text:'对一个敌方总部造成 4 点伤害。'},
   {id:'km_fuel', exp:true, fac:'de', name:'KM 燃料补给', type:'order', cost:2, effect:{k:'kredit', n:2}, text:'获得 2 个指挥点。'},
   {id:'km_radar', exp:true, fac:'de', name:'KM 雷达预警', type:'order', cost:3, effect:{k:'draw', n:2}, text:'抽 2 张牌。'},
   {id:'km_baltic', exp:true, fac:'de', name:'KM 波罗的海舰队', type:'order', cost:5, effect:{k:'summon', name:'波罗的海水兵', atk:2, hp:3, n:2}, text:'在己方领地召唤两个 2/3 水兵。'},
@@ -1306,8 +1344,18 @@ function unitKws(u){
 /* 兵种：步兵 / 炮兵 / 空军 / 舰船 —— 决定移动方式与射程 */
 const SHIP_IDS = ['us_missouri','us_carrier','uk_hood','uk_wales','uk_destroyer','jp_jinrai','jp_kachi'];
 const KIND_NAME = { inf:'步兵', art:'炮兵', air:'空军', ship:'舰船' };
-  const KIND_MOVE = { inf:'1 格，河流浅水可涉', art:'1 格，河流浅水可涉', air:'1–2 格，可越过山/水', ship:'1 格；同水系内可一步到任意格，也可上陆' };
+  const KIND_MOVE = { inf:'1 格，河流浅水可涉', art:'1 格，河流浅水可涉', air:'1–2 格，可越过山/水', ship:'海上 5 格，不能上陆' };
 const KIND_RANGE = { inf:1, art:4, air:2, ship:1 };
+/* 时代（进入 World 前先选节奏）：影响移动距离与总部血量 */
+const ERAS = {
+  quick:    { name:'快速', mv:2,   hp:0.5, desc:'移动距离 ×2，总部血量 ÷2' },
+  standard: { name:'标准', mv:1,   hp:1,   desc:'标准节奏，移动与血量都按卡面' },
+  epic:     { name:'史诗', mv:0.5, hp:2,   desc:'移动距离 ÷2，总部血量 ×2' }
+};
+function eraOf(){ return ERAS[(S && S.era) || 'standard'] || ERAS.standard; }
+function eraHpMul(era){ return (ERAS[era] || ERAS.standard).hp; }
+/* 按时代换算移动格数（至少 1 格） */
+function moveSteps(base){ return Math.max(1, Math.round(base * eraOf().mv)); }
 function kindOfCard(c){
   if(!c) return 'inf';
   if(c.kind) return c.kind;
@@ -1316,6 +1364,13 @@ function kindOfCard(c){
   if(c.rng === 'ranged') return 'art';
   return 'inf';
 }
+/* 舰船类卡统一文案，明确“舰船单位”，避免和指令卡混淆 */
+CARDS.forEach(c => {
+  if(kindOfCard(c) !== 'ship') return;
+  const t = c.text || '';
+  if(t.indexOf('舰船单位') === 0) return;
+  c.text = '舰船单位 · 射程 1 格。' + t.replace(/^舰船（射程 1 格）\s*。?/, '');
+});
 function kindOf(u){
   if(!u) return 'inf';
   if(u.kind) return u.kind;
@@ -2248,6 +2303,207 @@ function buildCells(R){
   return cells;
 }
 
+/* ---------------------- World 模式：世界地图 ---------------------- */
+/* 55 列 × 27 行，等距圆柱投影：# 陆地  . 海洋  ^ 山脉  * 雪山  ~ 河流 */
+const WORLD_RH = 30, WORLD_W = 55, WORLD_COLS = 111, WORLD_ROWS = 62;
+const WORLD_LAT_TOP = 84, WORLD_LAT_BOT = -90;   // 掩码覆盖的纬度带（含南极）
+const WORLD_MASK = [
+  '.............................TTTTTTT.....TTTTTTTT..............................................................',
+  '..........................TTTTTTTT.TTTTTTTTTTTTTTT.........TT.TT....................TT.........................',
+  '..................TT........TTT...TTTTTTTTTTTTTTTT..........T..........................T.......................',
+  '.................TT...................TTTTTTTTTTT.......................T.........TTTTTTT......................',
+  'T................T.TTTT...T.TTTTT......TTTTTTTTTT.......................T...TTTTTTTTTTTTTTTTTTT.TTTTTT.........',
+  '....TTTTTTTTTTTTTTTT..T...TT.T..TT.....TTTTTTTT..............TTTTTT......TTT.T.TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+  '###.#########################....#.#...#####....###........^^#.###..#####^^####################################',
+  '.....###^^#################.......#.....##................^^#.###########^#####################################',
+  '.....###.^.^^#############......##.......................^^##.#.#########^#############################..##....',
+  '..............^^###########.....####..................#...###.###########^########################......##.....',
+  '...............^^#############.#######...............##...#...###########^########################.....##......',
+  '................^^####################................##.################^##########^^##############...........',
+  '..................^###############.#.##................###~~~########~#~#^^#######^^^###############...........',
+  '.................^^^#############^##...................##^^^^^###..##~~.########DDDDDDDDDDD#######.............',
+  '.................^DDDD##########^^...................#####.#.###....^^.######^^^DDDDDDDDDDD######..^...........',
+  '.................#DDDD#########^^....................###..#.###.#####^^.########DDDDDDDDDDD####................',
+  '..................DDDDD########^.....................##....#..#.#######.########DDDDDDDDDDD#..#...^............',
+  '..................DDDDD####~##^^......................##^^^......#.##^^###DDDD*^#######^^#^^..#.#^#............',
+  '...................DDDD####~###......................DDDDDDD..D...DD##^^##DDDD#^*^######^^^~~..................',
+  '.....................DD^##.#..#.....................DDDDDDDDDDDDDDDDDD.DDDDDDD###^***^####~##..................',
+  '......................#^#.....#....................DDDDDDDDDDDDDDD.DDDD..DDDDD#~~~###########..................',
+  '.....................#.^^..........................DDDDDDDDDDDDDDD.DDDDDDD...#####~#########...................',
+  '.......................#^#..#..#..................DDDDDDDDDDDDDDDDD.DDDDDD...#####..RRRR.R.....................',
+  '........................####...#.#.................DDDDDDDDDDDDDDDD.DDDDD.....###....RRR.......................',
+  '...........................###....................DDDDDDDDDDDDDDDDDD.DD.......##......RRR...R..................',
+  '.............................#....................###############~#^#..........#.......RR......................',
+  '.............................#..#.###..............#############~##^###........#.............R.................',
+  '................................#^####..............###################.........#.....R....R...................',
+  '................................RRRRRRRR..................RRRRRRR#####...............R.....R...................',
+  '...............................RRRRRRRRR..................RRRRRRR####.................R..RRR...................',
+  '...............................RRRRRRRRRRR................RRRRRRR###...................R.RR.R...R..............',
+  '..............................#RRRRRRRRRRR##...............RRRRRR###...................R....R....RRR...........',
+  '...............................RRRRRRRRRRR###..............#########....................RR........RRR..........',
+  '...............................RRRRRRRRRRR##................########........................R........#.........',
+  '................................RRRRRRRRRR##................########............................##.#...........',
+  '................................#^#######^##...............#########..#.......................####.#...........',
+  '..................................D######^^................DDDD####..DD......................#######^..........',
+  '..................................D#######^.................DDD###...D.....................DDDDDDDDD^^....#....',
+  '..................................D######...................DDD#^#...D....................#DDDDDDDDD#^.........',
+  '..................................D######...................DDD#^^.........................DDDDDDDDD#^#........',
+  '.................................^######.....................DD#^..........................DDDDDDDDD#^#........',
+  '.................................^#####......................DD#...........................DDD...DDD^^#........',
+  '.................................^####............................................................##^#.........',
+  '.................................DDD##.............................................................#^........##',
+  '.................................DDD.........................................................................#.',
+  '.................................DD.........................................................................#..',
+  '................................#DD........................................................................#...',
+  '................................#DD............................................................................',
+  '................................##.............................................................................',
+  '..................................#............................................................................',
+  '...............................................................................................................',
+  '...............................................................................................................',
+  '...............................................................................................................',
+  '...................................T....................................T..............T..T....................',
+  '...................................T................................TTTTTTTTT...TTTTTTTTTTTTTTTTTTTTTTT........',
+  '................................TT.TT...............TTTTTTTTTTTTTTTTTTTTTTTT..TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT...',
+  '.............TTTTTTTT...TTTTTTTTTTTT...............TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT....',
+  '.......T.TTTTTTTTTTTTTTTTTTTTTTT..............TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT.....',
+  '..........TTTTTTTTTTTTTTTTTTTTTT.......TTT.....TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT......',
+  '........TTTTTTTTTTTTTTTTTTTTTTTTTTTTT.TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT....',
+  '***************************************************************************************************************',
+  '***************************************************************************************************************',
+];
+/* 二战名城作为世界地图的大本营锚点（fac 为该阵营偏好） */
+const WORLD_ANCHORS = [
+  { fac:'de',  name:'柏林',   lon:13.4,  lat:52.5 },
+  { fac:'uk',  name:'伦敦',   lon:-0.1,  lat:51.5 },
+  { fac:'ccp', name:'北平',   lon:116.4, lat:39.9 },
+  { fac:'kmt', name:'南京',   lon:118.8, lat:32.0 },
+  { fac:'jp',  name:'东京',   lon:139.7, lat:35.7 },
+  { fac:'us',  name:'华盛顿', lon:-77.0, lat:38.9 },
+  { fac:'uk',  name:'新德里', lon:77.2,  lat:28.6 },
+  { fac:'de',  name:'开罗',   lon:31.2,  lat:30.0 },
+  { fac:'us',  name:'洛杉矶', lon:-118.2,lat:34.1 },
+  { fac:'jp',  name:'雅加达', lon:106.8, lat:-6.2 },
+  { fac:'uk',  name:'悉尼',   lon:151.2, lat:-33.9 },
+  { fac:'us',  name:'圣保罗', lon:-46.6, lat:-23.5 },
+  { fac:'ccp', name:'重庆',   lon:106.5, lat:29.6 },
+  { fac:'jp',  name:'首尔',   lon:127.0, lat:37.5 },
+  { fac:'uk',  name:'开普敦', lon:18.4,  lat:-33.9 },
+  { fac:'de',  name:'罗马',   lon:12.5,  lat:41.9 },
+  { fac:'de',  name:'马德里', lon:-3.7,  lat:40.4 },
+  { fac:'us',  name:'渥太华', lon:-75.7, lat:45.4 },
+  { fac:null,  name:'莫斯科', lon:37.6,  lat:55.8 },
+  { fac:null,  name:'布宜诺斯艾利斯', lon:-58.4, lat:-34.6 }
+];
+function worldColOf(q, r){ return Math.round(q + r / 2 + WORLD_W); }
+function buildWorldCells(){
+  const cells = new Map();
+  for(let r = -WORLD_RH; r < WORLD_ROWS - WORLD_RH; r++){
+    for(let q = -WORLD_W - 1; q <= WORLD_W + 1; q++){
+      const x = q + r / 2;
+      if(x < -WORLD_W || x > WORLD_W) continue;
+      cells.set(hexKey(q, r), { q, r, owner:null, unit:null, terrain:'plain', gap:false, river:false, ford:false, wid:null, snow:false, biome:null });
+    }
+  }
+  for(const c of cells.values()){
+    const row = c.r + WORLD_RH, col = worldColOf(c.q, c.r);
+    const line = WORLD_MASK[row] || '';
+    const ch = line.charAt(col) || '.';
+    if(ch === '.'){ c.terrain = 'water'; }
+    else if(ch === '~'){ c.terrain = 'water'; c.river = true; }
+    else if(ch === '^'){ c.terrain = 'mountain'; }
+    else if(ch === '*'){ c.terrain = 'mountain'; c.snow = true; }
+    else if(ch === 'D' || ch === 'R' || ch === 'T'){ c.biome = ch; }
+  }
+  return cells;
+}
+/* 经纬度 → 最近的陆地格（点落在海上时向外找） */
+function worldCellNear(lon, lat, cells){
+  cells = cells || S.cells;
+  const row = Math.max(0, Math.min(WORLD_ROWS - 1, Math.floor((WORLD_LAT_TOP - lat) / (WORLD_LAT_TOP - WORLD_LAT_BOT) * WORLD_ROWS)));
+  const col = Math.max(0, Math.min(WORLD_COLS - 1, Math.floor((lon + 180) / 360 * WORLD_COLS)));
+  const r0 = row - WORLD_RH;
+  let best = null, bd = 1e9;
+  for(const c of cells.values()){
+    if(c.r !== r0) continue;
+    const d = Math.abs(worldColOf(c.q, c.r) - col);
+    if(d < bd){ bd = d; best = c; }
+  }
+  if(best && !isWater(best) && !isMountain(best)) return best;
+  /* 同纬度不行就环形外扩：优先平原，退而求其次才用山地 */
+  const start = best || null;
+  if(start){
+    let ring = [start];
+    const seen = new Set();
+    let fallback = null;
+    for(let step = 0; step < 7 && ring.length; step++){
+      const next = [];
+      for(const cur of ring){
+        const k = hexKey(cur.q, cur.r);
+        if(seen.has(k)) continue;
+        seen.add(k);
+        if(!isWater(cur) && !isSnow(cur)){
+          if(!isMountain(cur)) return cur;
+          if(!fallback) fallback = cur;
+        }
+        for(const d of DIRS){
+          const nb = cells.get(hexKey(cur.q + d[0], cur.r + d[1]));
+          if(nb) next.push(nb);
+        }
+      }
+      ring = next;
+    }
+    if(fallback) return fallback;
+  }
+  return start;
+}
+function cellExtent(cells){
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for(const c of cells.values()){
+    const px = hexPixel(c.q, c.r);
+    if(px.x < x0) x0 = px.x; if(px.x > x1) x1 = px.x;
+    if(px.y < y0) y0 = px.y; if(px.y > y1) y1 = px.y;
+  }
+  return { w:x1 - x0, h:y1 - y0, cx:(x0 + x1) / 2, cy:(y0 + y1) / 2 };
+}
+/* 世界地图大本营：优先用本阵营的名城（按名单顺序），与已有总部至少隔一格；
+   本阵营名城用完了才借用别家城市，且尽量挑远的 */
+function pickWorldHQ(n, players){
+  const usedA = [];
+  const chosen = [];
+  const distTo = (cell) => { let md = 99; for(const c of chosen) md = Math.min(md, hexDist(c, cell)); return md; };
+  for(let i = 0; i < n; i++){
+    const fac = players && players[i] ? players[i].fac : null;
+    const own = WORLD_ANCHORS.filter(a => a.fac === fac && usedA.indexOf(a) < 0);
+    let pick = null;
+    for(const a of own){                       // 1) 本阵营名城，避开紧贴
+      const cell = worldCellNear(a.lon, a.lat);
+      if(!cell) continue;
+      if(!chosen.length || distTo(cell) >= 2){ pick = { a, cell }; break; }
+    }
+    if(!pick) for(const a of own){             // 2) 本阵营名城，允许紧贴
+      const cell = worldCellNear(a.lon, a.lat);
+      if(cell){ pick = { a, cell }; break; }
+    }
+    if(!pick){                                 // 3) 借别家城市：挑最远的
+      let best = null, bd = -1;
+      for(const a of WORLD_ANCHORS){
+        if(usedA.indexOf(a) >= 0) continue;
+        const cell = worldCellNear(a.lon, a.lat);
+        if(!cell) continue;
+        const d = distTo(cell);
+        if(d > bd){ bd = d; best = { a, cell }; }
+      }
+      pick = best;
+    }
+    if(!pick) break;
+    usedA.push(pick.a);
+    pick.cell.anchorName = pick.a.name;
+    chosen.push(pick.cell);
+  }
+  return chosen;
+}
+function LAN_ANCHOR_OK(a){ return true; }
+
 /* ---------------------- 地形：山脉（单条/多条/多岔）与水域（湖泊/河流） ---------------------- */
 function cellCoord(axis, c){
   if(axis === 'q') return c.q;
@@ -2835,7 +3091,10 @@ function buildDeckFromSource(sourceIds, size, fac){
 
 /* ---------------------- 新游戏 ---------------------- */
 function newGame(cfg){
-  const cells = buildCells(cfg.radius);
+  const world = !!cfg.world;
+  const eraKey = ERAS[cfg.era] ? cfg.era : 'standard';
+  const hp0 = Math.max(4, Math.round((cfg.hp || 20) * eraHpMul(eraKey)));
+  const cells = world ? buildWorldCells() : buildCells(cfg.radius);
   const players = [];
   const seats = cfg.seats || [];
   for(let i = 0; i < cfg.count; i++){
@@ -2845,23 +3104,28 @@ function newGame(cfg){
     const name = u ? u.name : '玩家' + (i + 1);
     players.push({
       id:i, name, fac, account:u ? u.name : null, deckName:u ? (seat.deck || '初始卡组') : null,
-      hp:cfg.hp, maxHp:cfg.hp, hq:{ q:0, r:0 }, alive:true, cities:[],
+      hp:hp0, maxHp:hp0, hq:{ q:0, r:0 }, alive:true, cities:[],
       hand:[], deck:[], discard:[], kredits:0, maxKredits:0
     });
   }
   assignPlayerColors(players);
-  const map = genTerrain(cells, cfg.radius, cfg.count);
+  const map = world ? { regions:[], water:new Map() } : genTerrain(cells, cfg.radius, cfg.count);
   S = {
-    radius:cfg.radius, deckSize:deckSizeTotal(cfg.radius, cfg.deckSize), cells, players, units:new Map(),
+    world, era:eraKey, radius:world ? 0 : cfg.radius,
+    deckSize: world ? 160 : deckSizeTotal(cfg.radius, cfg.deckSize),
+    extent: world ? cellExtent(cells) : null,
+    cells, players, units:new Map(),
     turnIndex:0, turnNo:0, order:[], log:[], over:false, winner:null, uid:1, started:false,
     regions:map.regions, water:map.water
   };
-  const hqs = pickHQ(cfg.count, cfg.radius);
+  const hqs = world ? pickWorldHQ(cfg.count, players) : pickHQ(cfg.count, cfg.radius);
   const usedCityNames = new Set();
   players.forEach((p, i) => {
     p.hq = { q:hqs[i].q, r:hqs[i].r };
     cells.get(hexKey(hqs[i].q, hqs[i].r)).owner = i;
-    p.cities = [{ q:hqs[i].q, r:hqs[i].r, name:cityNameOf(p, usedCityNames), hp:cfg.hp, maxHp:cfg.hp, owner:i, hq:true, taken:false }];
+    let hqName = (world && hqs[i].anchorName) ? hqs[i].anchorName : cityNameOf(p, usedCityNames);
+    usedCityNames.add(hqName);
+    p.cities = [{ q:hqs[i].q, r:hqs[i].r, name:hqName, hp:hp0, maxHp:hp0, owner:i, hq:true, taken:false }];
   });
   for(const p of players){
     for(const d of DIRS){
@@ -2889,10 +3153,22 @@ function newGame(cfg){
 function drawCard(p, silent){
   if(!p.alive) return null;
   if(p.deck.length === 0){
-    p.hp -= 1;
-    if(!silent) logMsg('⚠ ' + p.name + ' 牌堆已空，受到 1 点疲劳伤害');
-    if(p.hp <= 0) eliminate(p, null, '牌堆耗尽而崩溃');
-    return null;
+    if(S && S.world){
+      /* World 模式：牌堆用尽不扣血，弃牌堆洗回；弃牌堆也空则重新备牌 */
+      if(p.discard.length){
+        p.deck = shuffle(p.discard.slice());
+        p.discard = [];
+        if(!silent) logMsg('♻ ' + p.name + ' 牌堆用尽，弃牌堆 ' + p.deck.length + ' 张洗回牌堆');
+      } else {
+        p.deck = buildDeck(p.fac, S.deckSize || 100);
+        if(!silent) logMsg('♻ ' + p.name + ' 无牌可抽，重新备牌 ' + p.deck.length + ' 张');
+      }
+    } else {
+      p.hp -= 1;
+      if(!silent) logMsg('⚠ ' + p.name + ' 牌堆已空，受到 1 点疲劳伤害');
+      if(p.hp <= 0) eliminate(p, null, '牌堆耗尽而崩溃');
+      return null;
+    }
   }
   const id = p.deck.shift();
   if(p.hand.length >= handLimit()){
@@ -2968,7 +3244,7 @@ function renderInfo(){
     h += '<div class="i-box i-hint dim">对方回合，等待对方行动…</div>';
   } else if(S.pending){
     h += '<div class="i-box i-hint"><span class="t">「' + esc(S.pending.name) + '」待选目标</span><br>'
-      + '<span class="dim">点击高亮单位完成结算</span></div>';
+      + '<span class="dim">' + (fxTargetKind(S.pending.fx) === 'enemyHQ' ? '点击高亮的敌方总部完成结算' : '点击高亮单位完成结算') + '</span></div>';
   } else if(UI.card !== null && p.hand[UI.card]){
     const card = cardById(p.hand[UI.card]);
     h += '<div class="i-box i-hint"><span class="t">使用中：' + esc(card.name) + '</span>';
@@ -2980,7 +3256,7 @@ function renderInfo(){
       if(!fxTargetKind(card.effect)){
         h += '<button class="btn btn-sm btn-primary" id="btn-use">使用指令</button>';
       } else {
-        h += '<span class="dim">点击高亮的目标单位</span>';
+        h += '<span class="dim">' + (fxTargetKind(card.effect) === 'enemyHQ' ? '点击高亮的敌方总部' : '点击高亮的目标单位') + '</span>';
       }
     }
     h += '</div>';
@@ -3100,6 +3376,16 @@ function cityIcon(cx, cy, s, col, hq){
   return g;
 }
 
+/* 沿海判定：用于大地图只画岸边波浪 */
+function worldCoastal(c){
+  if(!S || !S.world) return true;
+  for(const d of DIRS){
+    const nb = S.cells.get(hexKey(c.q + d[0], c.r + d[1]));
+    if(nb && !isWater(nb)) return true;
+  }
+  return false;
+}
+
 /* ---------------------- 棋盘渲染 ---------------------- */
 function renderBoard(){
   if(!S) return;
@@ -3108,10 +3394,16 @@ function renderBoard(){
   for(const c of S.cells.values()){
     const k = hexKey(c.q, c.r);
     const px = hexPixel(c.q, c.r);
-    const ph = (c.q * 7 + c.r * 13 + 300) % 3;
+    const ph = (((c.q * 7 + c.r * 13) % 3) + 3) % 3;   // 负坐标取模，避免取到 undefined 配色
     const PLAINS = ['#9a8b48', '#a0924e', '#8f8244'];
     const MTNS = ['#2f4a2b', '#345130', '#2a4226'];
-    let fill = PLAINS[ph], stroke = 'rgba(224,206,150,0.26)', sw = 1.4;   // 平原：干草原
+    const BIOME = {
+      D: ['#b7a066', '#bfa870', '#ae9760'],   // 沙漠
+      R: ['#4b6a3c', '#52713f', '#456337'],   // 丛林
+      T: ['#8b9180', '#93997f', '#838878']    // 苔原
+    };
+    const BAND = (c.biome && BIOME[c.biome]) ? BIOME[c.biome] : PLAINS;
+    let fill = BAND[ph], stroke = 'rgba(224,206,150,0.26)', sw = 1.4;   // 平原：干草原
     if(isWater(c)){
       fill = isRiver(c) ? 'rgba(72,116,108,0.96)' : 'rgba(42,84,86,0.96)';
       stroke = isRiver(c) ? 'rgba(178,222,196,0.50)' : 'rgba(150,204,190,0.44)';
@@ -3122,7 +3414,7 @@ function renderBoard(){
     }
     if(c.owner !== null && !isWater(c) && !isMountain(c)){
       const col = pcolor(S.players[c.owner]);
-      fill = mixHex(PLAINS[ph], col, 0.46); stroke = rgba(col, 1); sw = 3.0;
+      fill = mixHex(BAND[ph], col, 0.46); stroke = rgba(col, 1); sw = 3.0;
     }
     let cls = 'cell';
     const showMyUi = !LAN.active || S.turnIndex === lanViewerId();
@@ -3140,6 +3432,9 @@ function renderBoard(){
     else if(isWater(c)) tip.push('湖泊深水 · 仅舰船与空军可停留，步兵/炮兵不可进入');
     if(isSnow(c)) tip.push('雪山 · 任何单位都不可进入，也无法飞越');
     else if(isMountain(c)) tip.push('山脉 · 仅空军可停留');
+    else if(c.biome === 'D') tip.push('沙漠地带');
+    else if(c.biome === 'R') tip.push('热带丛林');
+    else if(c.biome === 'T') tip.push('苔原冰原');
     if(hqP) tip.push(FACTIONS[hqP.fac].name + '总部 ' + Math.max(0, hqP.hp) + '/' + hqP.maxHp);
     else if(c.owner !== null) tip.push(S.players[c.owner].name + ' 领地');
     else if(!isMountain(c) && !isWater(c)) tip.push('无主地带');
@@ -3152,7 +3447,7 @@ function renderBoard(){
     s += '<title>' + esc(tip.join(' · ')) + '</title>';
     s += '<polygon points="' + hexPoints(px.x, px.y, SZ * 0.95) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>';
 
-    if(isWater(c) && !c.unit){
+    if(isWater(c) && !c.unit && (!S.world || worldCoastal(c))){
       const wy = px.y + SZ * 0.22;
       for(let w = 0; w < 2; w++){
         const ox = px.x - SZ * 0.26 + w * SZ * 0.06, oy = wy + w * SZ * 0.20;
@@ -3392,6 +3687,27 @@ function foundCity(p, u){
   return true;
 }
 
+/* 舰船下水条件：紧邻己方总部或己方城市的空水面（军港）；内陆阵营无港口时，改在己方沿海领地相邻水面下水 */
+function shipPortOk(p, c){
+  if(!isWater(c)) return false;
+  const anchors = [];
+  if(p.hq) anchors.push(p.hq);
+  for(const ci of (p.cities || [])) if(ci.owner === p.id) anchors.push(ci);
+  for(const a of anchors) if(hexDist(a, c) === 1) return true;
+  const hasPort = anchors.some(a => {
+    for(const d of DIRS){
+      const n = S.cells.get(hexKey(a.q + d[0], a.r + d[1]));
+      if(n && isWater(n)) return true;
+    }
+    return false;
+  });
+  if(hasPort) return false;
+  for(const d of DIRS){
+    const n = S.cells.get(hexKey(c.q + d[0], c.r + d[1]));
+    if(n && n.owner === p.id) return true;
+  }
+  return false;
+}
 /* 舰船不能贴着敌方总部下水，避免直接偷家 */
 function nearEnemyHQ(c, meId){
   for(const p of S.players){
@@ -3409,30 +3725,61 @@ function reachable(u){
     if(c.unit && c.unit !== u.uid) return false;
     if(hqOwnerAt(c.q, c.r)) return false;
     if(kind === 'air') return !isSnow(c);                    // 空军可停在山脉与水面，雪山不行
-    if(kind === 'ship') return isWater(c) || !isMountain(c); // 舰船可走水面，也能上陆
+    if(kind === 'ship') return isWater(c);                   // 舰船只能在水面航行
     return footPass(c);                                      // 步兵/炮兵不可过山；河流浅水可涉水，湖泊不可
   };
   if(kind === 'ship'){
-    if(self && isWater(self) && self.wid !== null && self.wid !== undefined){
-      for(const c of S.cells.values()){
-        if(isWater(c) && c.wid === self.wid && okCell(c)) res.add(hexKey(c.q, c.r));
+    /* 海上航行：沿水面一格一格推进，一次最多 5 格（按时代缩放） */
+    const seen = new Set([hexKey(u.q, u.r)]);
+    let frontier = [{ q:u.q, r:u.r }];
+    const shipSteps = moveSteps(5);
+    for(let step = 0; step < shipSteps && frontier.length; step++){
+      const next = [];
+      for(const cur of frontier){
+        for(const d of DIRS){
+          const c = S.cells.get(hexKey(cur.q + d[0], cur.r + d[1]));
+          if(!c) continue;
+          const k = hexKey(c.q, c.r);
+          if(seen.has(k)) continue;
+          if(!isWater(c) || !okCell(c)) continue;
+          seen.add(k); res.add(k); next.push(c);
+        }
       }
-    }
-    for(const d of DIRS){
-      const c = S.cells.get(hexKey(u.q + d[0], u.r + d[1]));
-      if(c && !isMountain(c) && okCell(c)) res.add(hexKey(c.q, c.r));
+      frontier = next;
     }
   } else if(kind === 'air'){
+    const airR = moveSteps(2);
     for(const c of S.cells.values()){
       const d = hexDist(u, c);
-      if(d < 1 || d > 2) continue;
-      if(d === 2 && snowBetween(u, c)) continue;             // 雪山不可飞越
+      if(d < 1 || d > airR) continue;
+      if(d > 1 && snowBetween(u, c)) continue;               // 雪山不可飞越
       if(okCell(c)) res.add(hexKey(c.q, c.r));
     }
   } else {
-    for(const d of DIRS){
-      const c = S.cells.get(hexKey(u.q + d[0], u.r + d[1]));
-      if(okCell(c)) res.add(hexKey(c.q, c.r));
+    const steps = moveSteps(1);
+    if(steps <= 1){
+      for(const d of DIRS){
+        const c = S.cells.get(hexKey(u.q + d[0], u.r + d[1]));
+        if(okCell(c)) res.add(hexKey(c.q, c.r));
+      }
+    } else {
+      /* 快速时代：步兵/炮兵一步走两格 */
+      const seen = new Set([hexKey(u.q, u.r)]);
+      let frontier = [{ q:u.q, r:u.r }];
+      for(let step = 0; step < steps && frontier.length; step++){
+        const next = [];
+        for(const cur of frontier){
+          for(const d of DIRS){
+            const c = S.cells.get(hexKey(cur.q + d[0], cur.r + d[1]));
+            if(!c) continue;
+            const k = hexKey(c.q, c.r);
+            if(seen.has(k)) continue;
+            if(!okCell(c)) continue;
+            seen.add(k); res.add(k); next.push(c);
+          }
+        }
+        frontier = next;
+      }
     }
   }
   return res;
@@ -3483,6 +3830,13 @@ function computeTargets(){
   // 待选目标的效果（部署效果 / 指令指定目标）
   if(S.pending){
     const kind = fxTargetKind(S.pending.fx);
+    if(kind === 'enemyHQ'){
+      for(const p of S.players){
+        if(!p.alive || p.id === S.pending.owner || !p.hq) continue;
+        UI.order.add(hexKey(p.hq.q, p.hq.r));
+      }
+      return;
+    }
     for(const c of S.cells.values()){
       if(!c.unit) continue;
       const u = S.units.get(c.unit);
@@ -3508,14 +3862,19 @@ function computeTargets(){
       for(const c of S.cells.values()){
         if(c.unit || hqOwnerAt(c.q, c.r)) continue;
         if(kind === 'ship'){
-          if(isWater(c) && !nearEnemyHQ(c, cur.id)) UI.deploy.add(hexKey(c.q, c.r));   // 舰船只能放在水域
+          if(shipPortOk(cur, c) && !nearEnemyHQ(c, cur.id)) UI.deploy.add(hexKey(c.q, c.r));   // 舰船只能下在港口水域
         } else if(c.owner === cur.id && !isWater(c) && !isMountain(c) && ring.has(hexKey(c.q, c.r)) && !cityAt(c.q, c.r)){
           UI.deploy.add(hexKey(c.q, c.r));                                            // 陆地单位只能落在己方城市周围一圈
         }
       }
     } else {
       const t = fxTargetKind(card.effect);
-      if(t){
+      if(t === 'enemyHQ'){
+        for(const p of S.players){
+          if(!p.alive || p.id === cur.id || !p.hq) continue;
+          UI.order.add(hexKey(p.hq.q, p.hq.r));
+        }
+      } else if(t){
         for(const c of S.cells.values()){
           if(!c.unit) continue;
           const u = S.units.get(c.unit);
@@ -3587,6 +3946,7 @@ function destroyUnit(u, killerId, silent){
 function fxList(fx){ return Array.isArray(fx) ? fx : (fx ? [fx] : []); }
 function fxTargetKind(fx){
   for(const e of fxList(fx)){
+    if(e.k === 'hqOne') return 'enemyHQ';
     if(e.t && e.t !== 'none') return e.t;
   }
   return null;
@@ -3649,6 +4009,11 @@ function runEffect(p, e, ctx){
     case 'hq': {
       const t = ctx.hqTarget || pickEnemyPlayer(p);
       if(t) damageHQ(t, e.n, name, p);
+      break;
+    }
+    case 'hqOne': {
+      // 对 1 个总部造成伤害：由玩家点选敌方总部
+      if(ctx.hqTarget) damageHQ(ctx.hqTarget, e.n, name, p);
       break;
     }
     case 'heal': {
@@ -3763,6 +4128,20 @@ function runEffects(p, fx, ctx){
 function requestFX(p, fx, name){
   const kind = fxTargetKind(fx);
   if(!kind){ runEffects(p, fx, { name }); return; }
+  if(kind === 'enemyHQ'){
+    const hqs = S.players.filter(x => x.alive && x.id !== p.id && x.hq);
+    if(!hqs.length){
+      logMsg('「' + name + '」没有可选总部，效果落空');
+      toast('「' + name + '」没有可选总部');
+      maybeAutoEnd();
+      return;
+    }
+    S.pending = { owner:p.id, fx, name };
+    computeTargets();
+    renderAll();
+    toast('「' + name + '」：请点击敌方总部');
+    return;
+  }
   let n = 0;
   for(const u of S.units.values()) if(targetMatches(kind, u, p.id)) n++;
   if(!n){
@@ -3774,11 +4153,21 @@ function requestFX(p, fx, name){
   S.pending = { owner:p.id, fx, name };
   computeTargets();
   renderAll();
-  toast('「' + name + '」：请点击高亮的目标单位');
+  toast('「' + name + '」：' + (kind === 'enemyHQ' ? '请点击高亮的敌方总部' : '请点击高亮的目标单位'));
 }
 function resolvePending(cell){
   const pd = S && S.pending;
-  if(!pd || !cell || !cell.unit) return false;
+  if(!pd || !cell) return false;
+  if(fxTargetKind(pd.fx) === 'enemyHQ'){
+    const hp = S.players.find(x => x.alive && x.hq && x.hq.q === cell.q && x.hq.r === cell.r);
+    if(!hp || hp.id === pd.owner) return false;
+    const owner = S.players[pd.owner];
+    if(!owner) return false;
+    S.pending = null;
+    runEffects(owner, pd.fx, { hqTarget:hp, name:pd.name });
+    return true;
+  }
+  if(!cell.unit) return false;
   const u = S.units.get(cell.unit);
   if(!u) return false;
   const owner = S.players[pd.owner];
@@ -3811,6 +4200,7 @@ function doDeploy(p, idx, c){
   if(c.unit || hqOwnerAt(c.q, c.r)){ toast('该格已有单位或总部', true); return; }
   if(kind === 'ship'){
     if(!isWater(c)){ toast('舰船只能部署在水域格上', true); return; }
+    if(!shipPortOk(p, c)){ toast('舰船只能部署在己方总部或城市相邻的海域', true); return; }
     if(nearEnemyHQ(c, p.id)){ toast('不能贴着敌方总部下水', true); return; }
   } else {
     if(c.owner !== p.id || isMountain(c) || isWater(c)){ toast('只能部署在己方陆地空地（山脉与水域不可部署）', true); return; }
@@ -3859,7 +4249,7 @@ function doMove(u, c){
     logMsg('🏴 ' + p.name + ' 的 ' + u.name + ' 占领了「' + city.name + '」');
   }
   u.hasMoved = true;
-  const how = (kind === 'ship' && dist > 1) ? '沿水系机动' : '移动';
+  const how = (kind === 'ship' && dist > 1) ? '海上航行' : '移动';
   logMsg(p.name + ' 的 ' + u.name + ' ' + how + '至 (' + c.q + ',' + c.r + ')' + (dist > 1 ? '（' + dist + ' 格）' : '') + cap);
   UI.sel = u.uid;
   computeTargets();
@@ -3929,8 +4319,12 @@ function doOrder(p, idx, c){
   if(card.cost > p.kredits){ toast('指挥点不足（需要 ' + card.cost + '，当前 ' + p.kredits + '）', true); return; }
   const fx = card.effect;
   const kind = fxTargetKind(fx);
-  let target = null;
-  if(kind){
+  let target = null, hqTarget = null;
+  if(kind === 'enemyHQ'){
+    if(!c) return;
+    hqTarget = S.players.find(x => x.alive && x.hq && x.hq.q === c.q && x.hq.r === c.r);
+    if(!hqTarget || hqTarget.id === p.id) return;
+  } else if(kind){
     if(!c || !c.unit) return;
     target = S.units.get(c.unit);
     if(!target || !targetMatches(kind, target, p.id)) return;
@@ -3941,7 +4335,7 @@ function doOrder(p, idx, c){
   p.discard.push(card.id);
   logMsg(p.name + ' 使用指令「' + card.name + '」');
   S.pending = null;
-  runEffects(p, fx, { target, name:card.name });
+  runEffects(p, fx, { target, hqTarget, name:card.name });
   clearSel();
   computeTargets();
   renderAll();
@@ -4511,6 +4905,8 @@ function timestamp(){
 function saveData(){
   const data = {
     v:5,
+    world:!!S.world,
+    era:S.era || 'standard',
     radius:S.radius,
     deckSize:S.deckSize,
     turnIndex:S.turnIndex,
@@ -4631,8 +5027,11 @@ function loadGame(data, silent){
     regions = splitRegions(cells, blockedGap);
   }
   S = {
+    world:!!data.world,
+    era:data.era || 'standard',
     radius:data.radius || 9,
     deckSize:data.deckSize || 60,
+    extent:data.world ? cellExtent(cells) : null,
     cells,
     players:data.players,
     units:new Map(),
@@ -4914,7 +5313,7 @@ function lanStartHost(){
       seats.push({ account:null, deck:null, fac:gf });
     }
     newGame({
-      count:count, hp:setup.hp, radius:setup.side - 1, deckSize:setup.deck, seats:seats
+      count:count, hp:setup.hp, radius:setup.side - 1, world:!!setup.world, deckSize:setup.deck, seats:seats, era:setup.era
     });
     S.order = Array.from({ length:count }, (_, i) => i);
     S.turnIndex = 0;
@@ -5182,7 +5581,7 @@ async function startGameFlow(){
 }
 
 /* ---------------------- 开局设置 ---------------------- */
-const setup = { count:2, hp:20, deck:60, side:15, seats:[{account:null,deck:null,fac:'de'},{account:null,deck:null,fac:'uk'}] };
+const setup = { count:2, hp:20, deck:60, side:15, world:false, era:'standard', seats:[{account:null,deck:null,fac:'de'},{account:null,deck:null,fac:'uk'}] };
 
 function renderSetup(){
   let h = '';
@@ -5198,17 +5597,39 @@ function renderSetup(){
   $('#seg-hp').innerHTML = h;
 
   $('#deck-range').value = setup.deck;
-  $('#deck-val').textContent = setup.deck + ' 张';
+  $('#deck-val').textContent = setup.world ? '160 张（World 固定）' : (setup.deck + ' 张');
+  $('#deck-range').disabled = !!setup.world;
+  $('#deck-range').style.opacity = setup.world ? '0.45' : '1';
+
+  h = '';
+  h += '<button data-mode="0" class="' + (!setup.world ? 'on' : '') + '">标准六边形</button>';
+  h += '<button data-mode="1" class="' + (setup.world ? 'on' : '') + '">World 世界地图</button>';
+  $('#seg-mode').innerHTML = h;
+  $('#mode-hint').textContent = setup.world
+    ? 'World 模式：111×62 格的世界地图，用真实海岸线数据复刻地球（含南极洲），并区分山脉、雪山、河流、沙漠、丛林、苔原；每人牌堆固定 160 张，抽空不扣血，弃牌堆自动洗回。'
+    : '标准模式：正六边形地图，按人数随机生成山脉与水域。';
+
+  h = '';
+  for(const k of ['quick', 'standard', 'epic']){
+    h += '<button data-era="' + k + '" class="' + (setup.era === k ? 'on' : '') + '">' + ERAS[k].name + '</button>';
+  }
+  $('#seg-era').innerHTML = h;
+  $('#era-hint').textContent = ERAS[setup.era].desc + '（移动距离按比例换算到格数，总部血量取设置值再乘系数）';
 
   h = '';
   for(const s of [6,10,15,18]){
-    h += '<button data-side="' + s + '" class="' + (setup.side === s ? 'on' : '') + '">每边 ' + s + ' 格</button>';
+    h += '<button data-side="' + s + '" class="' + (setup.side === s ? 'on' : '') + '"'
+      + (setup.world ? ' disabled style="opacity:.4"' : '') + '>每边 ' + s + ' 格</button>';
   }
   $('#seg-size').innerHTML = h;
   const R = setup.side - 1;
   const total = 3 * R * (R + 1) + 1;
+  if(setup.world){
+    $('#size-hint').textContent = 'World 模式固定使用世界地图（111 列 × 62 行，约 6900 格，含南极洲），此处的边长设置不生效。';
+  } else {
   $('#size-hint').textContent = '正六边形地图，半径 ' + R + ' 圈，共 ' + total + ' 格。每回合开局镜头会自动移到当前玩家大本营。'
     + '地图边长 6 格适合 2 人快速局，10/15/18 格适合 3–6 人，地图越大牌堆越长（每边 6 格不加成，10 格 +20 张，15 格 +40 张，18 格 +60 张）。山脉按人数与规模生成（2 人一条，多人多条或带分岔），中段留山口通行；另有湖泊与河流组成 1–3 片水域：河流为浅水，步兵、炮兵可涉水通过；湖泊为深水，只有舰船与空军能停留。山脉约 5% 为雪山，任何单位都不能进入或飞越。每块陆地都能经山口或浅水抵达。';
+  }
 
   // 账号与卡组席位
   const me = currentUser();
@@ -5251,7 +5672,13 @@ function renderSetup(){
     b.onclick = () => { setup.hp = parseInt(b.dataset.hp, 10); renderSetup(); };
   });
   $('#seg-size').querySelectorAll('button').forEach(b => {
-    b.onclick = () => { setup.side = parseInt(b.dataset.size || b.dataset.side, 10); renderSetup(); };
+    b.onclick = () => { if(setup.world) return; setup.side = parseInt(b.dataset.size || b.dataset.side, 10); renderSetup(); };
+  });
+  $('#seg-mode').querySelectorAll('button').forEach(b => {
+    b.onclick = () => { setup.world = b.dataset.mode === '1'; renderSetup(); };
+  });
+  $('#seg-era').querySelectorAll('button').forEach(b => {
+    b.onclick = () => { setup.era = b.dataset.era; renderSetup(); };
   });
   $('#acct-list').querySelectorAll('[data-acct]').forEach(sl => {
     sl.onchange = () => {
@@ -5301,16 +5728,18 @@ function openRules(){
     + '<li>指挥点不足会提示并拒绝操作；指挥点归零或点「结束回合」后轮到下一位。</li>'
     + '</ul>'
     + '<h4>四、移动与战斗</h4><ul>'
-    + '<li><b>步兵、炮兵</b>一步一格，不能踏入山脉与湖泊，可涉过河流浅水；<b>空军</b>一步 1–2 格，山脉与水面都能越过并停留；<b>舰船</b>一步一格，在同一水系内可直达任意空水面，也能开上陆地。移动消耗「行动」花费，<b>移动过的单位本回合不能再攻击</b>。</li>'
+    + '<li><b>步兵、炮兵</b>一步一格，不能踏入山脉与湖泊，可涉过河流浅水；<b>空军</b>一步 1–2 格，山脉与水面都能越过并停留；<b>舰船</b>在海上一次最多航行 5 格（沿水面逐格推进，不能上陆，不能穿过敌方单位与敌方总部）。移动消耗「行动」花费，<b>移动过的单位本回合不能再攻击</b>。</li>'
     + '<li>射程：<b>步兵 1 格、舰船 1 格、空军 2 格、炮兵 4 格</b>，攻击同样消耗「行动」花费。</li>'
     + '<li>步兵与舰船互攻时双方按攻击力同时造成伤害（重甲减免）；空军与炮兵攻击<b>不受反击</b>；攻击总部不还手。</li>'
     + '<li>前进格若有敌方单位须先消灭，有友方单位须先移开；总部格不可进入。</li>'
     + '<li>点击己方单位可查看攻击、防御、射程与技能；鼠标停在敌方单位上可查看其技能。</li>'
     + '<li>视野操作：按住鼠标左键拖动平移，滚轮或双指缩放，右下角 +/− 与 ◎（回到自己总部）。</li>'
+    + '<li><b>World 世界地图</b>：开局界面把「地图模式」切到 World，即得到 111 列 × 62 行、约 6900 格（含南极洲）的六边形世界图，按真实经纬度铺出各大洲与海洋，并区分山脉、雪山、河流、沙漠、丛林、苔原；大本营落在各阵营的二战名城（柏林、伦敦、北平、南京、东京、华盛顿…）。牌堆固定 160 张，抽空时自动把弃牌堆洗回，弃牌堆也空了就重新备牌，不扣血也不会崩盘。</li>'
     + '<li><b>守护</b>：射程内有敌方守护单位时只能先攻击它；总部相邻格有敌方守护单位时无法直接攻击总部。</li>'
-    + '<li><b>舰船</b>只能部署在空水面，且不能贴着敌方总部下水，部署后可开上陆地。</li>'
+    + '<li><b>舰船</b>只能部署在<b>己方总部或城市相邻的空海域</b>（内陆阵营没有任何港口时，改在己方沿海领地相邻海域下水），且不能贴着敌方总部下水。</li>'
     + '<li><b>城市</b>：每名玩家开局的总部就是第一座城市，名称取自该阵营的二战名城（德「柏林」、英「伦敦」、中共「延安」、中央「重庆」、日「东京」、美「华盛顿」）。城市上方半格有深褐色悬浮球，显示城市名与剩余血量，文字用所属玩家的阵营颜色。</li>'
-    + '<li><b>部署范围</b>：陆地单位只能部署在己方城市（含总部）周围一圈的己方空地；舰船仍只能部署在水域。</li>'
+    + '<li><b>部署范围</b>：陆地单位只能部署在己方城市（含总部）周围一圈的己方空地；舰船只能部署在总部或城市相邻的海域。</li>'
+      + '<li><b>时代</b>：开局可选<b>快速</b>（移动距离 ×2、总部血量 ÷2）、<b>标准</b>（原样）、<b>史诗</b>（移动距离 ÷2、总部血量 ×2）。移动距离按格数取整，最少仍是 1 格；总部血量取设置值再乘系数。</li>'
     + '<li><b>占领城市</b>：敌方单位移动进入城市格即完成占领，悬浮球文字变为占领者名字、颜色变为占领者阵营色，城市血量保持不变。城市全部丢失不会出局，仍以总部被摧毁判定阵亡。</li>'
     + '</ul>'
     + '<h4>五、卡牌与关键词</h4><ul>'
@@ -5369,13 +5798,14 @@ function init(){
   $('#btn-setup-back').onclick = () => showView('menu');
   const dr = $('#deck-range');
   dr.addEventListener('input', () => {
+    if(setup.world) return;
     setup.deck = Math.max(50, Math.min(60, parseInt(dr.value, 10) || 50));
     $('#deck-val').textContent = setup.deck + ' 张';
   });
   $('#btn-start').onclick = () => {
     if(LAN.active){ toast('内网对局请等待房主开局，或先关闭内网房间', true); return; }
     newGame({
-      count:setup.count, hp:setup.hp, radius:setup.side - 1,
+      count:setup.count, hp:setup.hp, radius:setup.side - 1, world:!!setup.world, era:setup.era,
       deckSize:setup.deck, seats:setup.seats.map(s => ({ account:s.account, deck:s.deck, fac:s.fac }))
     });
     startGameFlow();
