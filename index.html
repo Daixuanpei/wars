@@ -840,7 +840,7 @@ const CARDS = [
   {id:'de_ju88', air:true,    fac:'de', name:'容克 Ju 88',    type:'unit', cost:4, op:1, atk:4, hp:3, rng:'melee',  text:'多用途轰炸机。'},
   {id:'de_fw190', air:true,   fac:'de', name:'Fw 190',        type:'unit', cost:4, op:1, atk:4, hp:3, rng:'melee',  text:'重型战斗机，火力凶悍。'},
   {id:'de_sturm',   fac:'de', name:'突击队',        type:'unit', cost:4, op:1, atk:4, hp:3, rng:'melee',  deploy:{k:'dmg', t:'any', n:1}, text:'部署：对一个单位造成 1 点伤害。'},
-  {id:'de_hs129', air:true,   fac:'de', name:'亨舍尔 Hs 129', type:'unit', cost:5, op:1, atk:4, hp:5, rng:'melee',  deploy:{k:'hq', n:2}, text:'部署：对敌方总部造成 2 点伤害。'},
+  {id:'de_hs129', air:true,   fac:'de', name:'亨舍尔 Hs 129', type:'unit', cost:5, op:1, atk:4, hp:5, rng:'melee',  deploy:{k:'hqOne', n:2}, text:'部署：对 1 个敌方总部造成 2 点伤害。'},
   {id:'de_pz5',     fac:'de', name:'豹式坦克',      type:'unit', cost:5, op:1, atk:5, hp:5, rng:'melee',  armor:1, text:'重甲 1。德军最好的中型坦克。'},
   {id:'de_he111', air:true,   fac:'de', name:'亨克尔 He 111', type:'unit', cost:5, op:2, atk:5, hp:4, rng:'melee',  text:'水平轰炸机，载弹量大。'},
   {id:'de_tiger',   fac:'de', name:'虎式坦克',      type:'unit', cost:6, op:2, atk:6, hp:6, rng:'melee',  armor:1, text:'重甲 1。正面难以撼动。'},
@@ -863,9 +863,9 @@ const CARDS = [
   {id:'de_bar',     fac:'de', name:'炮火覆盖',      type:'order', cost:4, effect:{k:'dmgAll', scope:'enemy', n:2}, text:'对所有敌方单位造成 2 点伤害。'},
   {id:'de_encircle',fac:'de', name:'合围',          type:'order', cost:4, effect:{k:'destroyAll', scope:'enemy', atkMax:3}, text:'消灭所有攻击力不大于 3 的敌方单位。'},
   {id:'de_barb',    fac:'de', name:'巴巴罗萨',      type:'order', cost:5, effect:{k:'buffAll', atk:2, hp:2}, text:'所有友方单位获得 +2 攻击、+2 防御。'},
-  {id:'de_v1',      fac:'de', name:'V-1 飞弹',      type:'order', cost:5, effect:{k:'hq', n:4}, text:'对敌方总部造成 4 点伤害。'},
+  {id:'de_v1',      fac:'de', name:'V-1 飞弹',      type:'order', cost:5, effect:{k:'hqOne', n:4}, text:'对 1 个敌方总部造成 4 点伤害。'},
   {id:'de_mob',     fac:'de', name:'国防军总动员',  type:'order', cost:5, effect:{k:'summon', name:'国民掷弹兵', atk:1, hp:2, n:2}, text:'在己方领地召唤两个 1/2 国民掷弹兵。'},
-  {id:'de_v2',      fac:'de', name:'V-2 飞弹',      type:'order', cost:7, effect:{k:'hq', n:6}, text:'对敌方总部造成 6 点伤害。'},
+  {id:'de_v2',      fac:'de', name:'V-2 飞弹',      type:'order', cost:7, effect:{k:'hqOne', n:6}, text:'对 1 个敌方总部造成 6 点伤害。'},
 
   /* ===== 日本（盟国，30 张） ===== */
   {id:'jp_inf',     fac:'jp', name:'步兵小队',      type:'unit', cost:1, op:1, atk:1, hp:2, rng:'melee',  text:'廉价的步兵分队。'},
@@ -886,7 +886,7 @@ const CARDS = [
   {id:'jp_snl',     fac:'jp', name:'海军特别陆战队',type:'unit', cost:5, op:1, atk:5, hp:5, rng:'melee',  guard:true, text:'守护。死守据点的精锐。'},
 
   {id:'jp_banzai',  fac:'jp', name:'万岁冲锋',      type:'order', cost:6, effect:{k:'destroyAll', scope:'all', atkMax:4, end:true}, text:'消灭所有攻击力不大于 4 的单位，然后结束你的回合。'},
-  {id:'jp_gyokusai',fac:'jp', name:'玉碎',          type:'order', cost:2, effect:{k:'buff', t:'friendly', atk:2, hp:2}, text:'一个友方单位获得 +2 攻击、+2 防御。'},
+  {id:'jp_gyokusai',fac:'jp', name:'玉碎',          type:'order', cost:3, effect:{k:'buff', t:'friendly', atk:4, hp:4, doom:true}, text:'使 1 个友方单位获得 +4/+4。回合结束时，将其消灭。'},
   {id:'jp_raids',   fac:'jp', name:'奇袭',          type:'order', cost:2, effect:{k:'dmg', t:'enemy', n:2}, text:'对一个敌方单位造成 2 点伤害。'},
   {id:'jp_drill',   fac:'jp', name:'本土动员',      type:'order', cost:1, effect:{k:'draw', n:2}, text:'抽 2 张牌。'},
   {id:'jp_hq',      fac:'jp', name:'大本营发表',    type:'order', cost:2, effect:{k:'kredit', n:2}, text:'获得 2 个指挥点。'},
@@ -896,7 +896,7 @@ const CARDS = [
   {id:'jp_tora',    fac:'jp', name:'虎！虎！虎！',  type:'order', cost:3, effect:{k:'dmgAll', scope:'all', n:1}, text:'对所有单位造成 1 点伤害。'},
   {id:'jp_charge',  fac:'jp', name:'突击命令',      type:'order', cost:4, effect:{k:'buffAll', atk:2, hp:0}, text:'所有友方单位获得 +2 攻击。'},
   {id:'jp_tenno',   fac:'jp', name:'天皇诏书',      type:'order', cost:4, effect:{k:'healHQ', n:5}, text:'恢复己方总部 5 点血量。'},
-  {id:'jp_sakura',  fac:'jp', name:'樱花弹',        type:'order', cost:5, effect:{k:'hq', n:5}, text:'对敌方总部造成 5 点伤害。'},
+  {id:'jp_sakura',  fac:'jp', name:'樱花弹',        type:'order', cost:5, effect:{k:'hqOne', n:5}, text:'对 1 个敌方总部造成 5 点伤害。'},
   {id:'jp_ichigo',  fac:'jp', name:'一号作战',      type:'order', cost:5, effect:{k:'destroyAll', scope:'enemy', atkMax:2}, text:'消灭所有攻击力不大于 2 的敌方单位。'},
   {id:'jp_kessen',  fac:'jp', name:'决战',          type:'order', cost:7, effect:{k:'buffAll', atk:3, hp:3}, text:'所有友方单位获得 +3 攻击、+3 防御。'},
 
@@ -929,7 +929,7 @@ const CARDS = [
   {id:'us_hospital',fac:'us', name:'战地医院',      type:'order', cost:3, effect:{k:'healAll', n:3}, text:'所有友方单位恢复 3 点防御。'},
   {id:'us_prod',    fac:'us', name:'民主兵工厂',    type:'order', cost:3, effect:{k:'kredit', n:3}, text:'获得 3 个指挥点。'},
   {id:'us_barrage', fac:'us', name:'火力覆盖',      type:'order', cost:4, effect:{k:'dmgAll', scope:'enemy', n:2}, text:'对所有敌方单位造成 2 点伤害。'},
-  {id:'us_strat',   fac:'us', name:'战略轰炸',      type:'order', cost:5, effect:{k:'hq', n:4}, text:'对敌方总部造成 4 点伤害。'},
+  {id:'us_strat',   fac:'us', name:'战略轰炸',      type:'order', cost:5, effect:{k:'hqOne', n:4}, text:'对 1 个敌方总部造成 4 点伤害。'},
   {id:'us_normandy',fac:'us', name:'诺曼底登陆',    type:'order', cost:5, effect:{k:'summon', name:'步兵', atk:2, hp:2, n:3}, text:'在己方领地召唤三个 2/2 步兵。'},
   {id:'us_attack',  fac:'us', name:'全面反攻',      type:'order', cost:6, effect:{k:'buffAll', atk:2, hp:2}, text:'所有友方单位获得 +2 攻击、+2 防御。'},
 
@@ -960,7 +960,7 @@ const CARDS = [
   {id:'uk_fire',    fac:'uk', name:'炮火准备',      type:'order', cost:3, effect:[{k:'dmg', t:'enemy', n:2}, {k:'debuff', t:'enemy', atk:1}], text:'对一个敌方单位造成 2 点伤害，并使其 -1 攻击。'},
   {id:'uk_block',   fac:'uk', name:'海上封锁',      type:'order', cost:3, effect:{k:'discard', n:2}, text:'敌方随机弃 2 张手牌。'},
   {id:'uk_home',    fac:'uk', name:'本土防御',      type:'order', cost:3, effect:{k:'summon', name:'国民自卫队', atk:2, hp:4, n:1}, text:'在己方领地召唤一个 2/4 守备队。'},
-  {id:'uk_navy',    fac:'uk', name:'皇家海军',      type:'order', cost:4, effect:[{k:'hq', n:3}, {k:'dmgAll', scope:'enemy', n:1}], text:'对敌方总部造成 3 点伤害，对所有敌方单位造成 1 点。'},
+  {id:'uk_navy',    fac:'uk', name:'皇家海军',      type:'order', cost:4, effect:[{k:'hqOne', n:3}, {k:'dmgAll', scope:'enemy', n:1}], text:'对 1 个敌方总部造成 3 点伤害，对所有敌方单位造成 1 点。'},
   {id:'uk_command', fac:'uk', name:'突击命令',      type:'order', cost:4, effect:{k:'buff', t:'friendly', atk:3, hp:2}, text:'一个友方单位获得 +3 攻击、+2 防御。'},
   {id:'uk_bomb',    fac:'uk', name:'战略轰炸',      type:'order', cost:5, effect:{k:'dmgAll', scope:'enemy', n:2}, text:'对所有敌方单位造成 2 点伤害。'},
   {id:'uk_v',       fac:'uk', name:'胜利广场',      type:'order', cost:5, effect:{k:'buffAll', atk:2, hp:2}, text:'所有友方单位获得 +2 攻击、+2 防御。'},
@@ -1196,7 +1196,7 @@ const CARDS = [
   {id:'x_us_naval',     exp:true, fac:'us',  name:'舰炮支援',      type:'order', cost:4, effect:{k:'dmgAll', scope:'enemy', n:2}, text:'对所有敌方单位造成 2 点伤害。'},
   {id:'x_us_aid',       exp:true, fac:'us',  name:'战地急救',      type:'order', cost:2, effect:{k:'heal', t:'friendly', n:5}, text:'使一个友方单位恢复 5 点防御。'},
   {id:'x_us_counter',   exp:true, fac:'us',  name:'全面反攻',      type:'order', cost:5, effect:{k:'buffAll', atk:2, hp:2}, text:'所有友方单位获得 +2 攻击、+2 防御。'},
-  {id:'x_us_strat',     exp:true, fac:'us',  name:'战略轰炸',      type:'order', cost:6, effect:{k:'hq', n:5}, text:'对敌方总部造成 5 点伤害。'},
+  {id:'x_us_strat',     exp:true, fac:'us',  name:'战略轰炸',      type:'order', cost:6, effect:{k:'hqOne', n:5}, text:'对 1 个敌方总部造成 5 点伤害。'},
 
   {id:'x_uk_highland',  exp:true, fac:'uk',  name:'苏格兰高地团',  type:'unit', cost:3, op:1, atk:3, hp:4, rng:'melee', text:'高地步兵团。'},
   {id:'x_uk_coldstream',exp:true, fac:'uk',  name:'冷溪卫队',      type:'unit', cost:4, op:1, atk:3, hp:5, rng:'melee', guard:true, text:'守护：敌人须先攻击它。'},
@@ -1215,7 +1215,7 @@ const CARDS = [
   {id:'x_uk_airdrop',   exp:true, fac:'uk',  name:'空投补给',      type:'order', cost:2, effect:{k:'draw', n:1}, text:'抽 1 张牌。'},
   {id:'x_uk_hold',      exp:true, fac:'uk',  name:'坚守防线',      type:'order', cost:3, effect:{k:'heal', t:'friendly', n:6}, text:'使一个友方单位恢复 6 点防御。'},
   {id:'x_uk_desert',    exp:true, fac:'uk',  name:'沙漠反击',      type:'order', cost:4, effect:{k:'buffAll', atk:1, hp:1}, text:'所有友方单位获得 +1 攻击、+1 防御。'},
-  {id:'x_uk_bomb',      exp:true, fac:'uk',  name:'战略空袭',      type:'order', cost:5, effect:{k:'hq', n:4}, text:'对敌方总部造成 4 点伤害。'},
+  {id:'x_uk_bomb',      exp:true, fac:'uk',  name:'战略空袭',      type:'order', cost:5, effect:{k:'hqOne', n:4}, text:'对 1 个敌方总部造成 4 点伤害。'},
 
   {id:'x_kmt_1a',       exp:true, fac:'kmt', name:'第 1 军',       type:'unit', cost:3, op:1, atk:3, hp:4, rng:'melee', text:'中央军基本部队。'},
   {id:'x_kmt_74',       exp:true, fac:'kmt', name:'第 74 军',      type:'unit', cost:4, op:1, atk:4, hp:4, rng:'melee', text:'抗战中期的劲旅。'},
@@ -1296,13 +1296,20 @@ const CARDS = [
   {id:'km_convoy', exp:true, fac:'de', name:'KM 破袭船团', type:'order', cost:4, effect:{k:'discard', n:2}, text:'敌方随机弃 2 张手牌。'},
   {id:'km_total', exp:true, fac:'de', name:'KM 大洋决战', type:'order', cost:7, effect:{k:'buffAll', atk:2, hp:2}, text:'所有友方单位获得 +2 攻击、+2 防御。'},
 
-  /* ===== 开拓者（每阵营 1 种，卡组内固定 3 张） ===== */
+  /* ===== 开拓者（每阵营 1 种，标准图 3 张 / World 图 8 张） ===== */
   {id:'de_pioneer', fac:'de', name:'开拓者', type:'unit', cost:1, op:0, atk:0, hp:8, rng:'melee', text:'开拓者：可在所在地格建立一座新城市（与已有城市相隔 5 格以上，且周围一圈无敌方领土）。建城后本单位并入城市。'},
   {id:'kmt_pioneer', fac:'kmt', name:'开拓者', type:'unit', cost:1, op:0, atk:0, hp:8, rng:'melee', text:'开拓者：可在所在地格建立一座新城市（与已有城市相隔 5 格以上，且周围一圈无敌方领土）。建城后本单位并入城市。'},
   {id:'ccp_pioneer', fac:'ccp', name:'开拓者', type:'unit', cost:1, op:0, atk:0, hp:8, rng:'melee', text:'开拓者：可在所在地格建立一座新城市（与已有城市相隔 5 格以上，且周围一圈无敌方领土）。建城后本单位并入城市。'},
   {id:'jp_pioneer', fac:'jp', name:'开拓者', type:'unit', cost:1, op:0, atk:0, hp:8, rng:'melee', text:'开拓者：可在所在地格建立一座新城市（与已有城市相隔 5 格以上，且周围一圈无敌方领土）。建城后本单位并入城市。'},
   {id:'us_pioneer', fac:'us', name:'开拓者', type:'unit', cost:1, op:0, atk:0, hp:8, rng:'melee', text:'开拓者：可在所在地格建立一座新城市（与已有城市相隔 5 格以上，且周围一圈无敌方领土）。建城后本单位并入城市。'},
   {id:'uk_pioneer', fac:'uk', name:'开拓者', type:'unit', cost:1, op:0, atk:0, hp:8, rng:'melee', text:'开拓者：可在所在地格建立一座新城市（与已有城市相隔 5 格以上，且周围一圈无敌方领土）。建城后本单位并入城市。'},
+  /* ===== 开拓空降兵（总部周围无陆地领土时替换开拓者：数值不变，可在山地、河流、湖泊与海洋上移动） ===== */
+  {id:'de_pioneer_para', kind:'para', fac:'de', name:'开拓空降兵', type:'unit', cost:1, op:0, atk:0, hp:8, rng:'melee', text:'开拓空降兵：可在所在地格建立一座新城市（与已有城市相隔 5 格以上，且周围一圈无敌方领土）。可在山地、河流、湖泊与海洋上移动（雪山除外）。建城后本单位并入城市。'},
+  {id:'kmt_pioneer_para', kind:'para', fac:'kmt', name:'开拓空降兵', type:'unit', cost:1, op:0, atk:0, hp:8, rng:'melee', text:'开拓空降兵：可在所在地格建立一座新城市（与已有城市相隔 5 格以上，且周围一圈无敌方领土）。可在山地、河流、湖泊与海洋上移动（雪山除外）。建城后本单位并入城市。'},
+  {id:'ccp_pioneer_para', kind:'para', fac:'ccp', name:'开拓空降兵', type:'unit', cost:1, op:0, atk:0, hp:8, rng:'melee', text:'开拓空降兵：可在所在地格建立一座新城市（与已有城市相隔 5 格以上，且周围一圈无敌方领土）。可在山地、河流、湖泊与海洋上移动（雪山除外）。建城后本单位并入城市。'},
+  {id:'jp_pioneer_para', kind:'para', fac:'jp', name:'开拓空降兵', type:'unit', cost:1, op:0, atk:0, hp:8, rng:'melee', text:'开拓空降兵：可在所在地格建立一座新城市（与已有城市相隔 5 格以上，且周围一圈无敌方领土）。可在山地、河流、湖泊与海洋上移动（雪山除外）。建城后本单位并入城市。'},
+  {id:'us_pioneer_para', kind:'para', fac:'us', name:'开拓空降兵', type:'unit', cost:1, op:0, atk:0, hp:8, rng:'melee', text:'开拓空降兵：可在所在地格建立一座新城市（与已有城市相隔 5 格以上，且周围一圈无敌方领土）。可在山地、河流、湖泊与海洋上移动（雪山除外）。建城后本单位并入城市。'},
+  {id:'uk_pioneer_para', kind:'para', fac:'uk', name:'开拓空降兵', type:'unit', cost:1, op:0, atk:0, hp:8, rng:'melee', text:'开拓空降兵：可在所在地格建立一座新城市（与已有城市相隔 5 格以上，且周围一圈无敌方领土）。可在山地、河流、湖泊与海洋上移动（雪山除外）。建城后本单位并入城市。'},
 ];
 const CARD_MAP = new Map(CARDS.map(c => [c.id, c]));
 const cardById = (id) => CARD_MAP.get(id);
@@ -1322,6 +1329,7 @@ function collectionOf(u){
 function kwText(c){
   const out = [];
   if(c.air) out.push('空军');
+  else if(c.kind === 'para') out.push('空降兵');
   if(c.flash) out.push('闪击');
   if(c.guard) out.push('守护');
   if(c.smoke) out.push('烟幕');
@@ -1334,6 +1342,7 @@ function unitKws(u){
   if(u.silenced) return ['沉默'];
   const out = [];
   if(u.air) out.push('空军');
+  else if(u.kind === 'para') out.push('空降兵');
   if(u.flash) out.push('闪击');
   if(u.guard) out.push('守护');
   if(u.smoke && !u.hasAttacked) out.push('烟幕');
@@ -1344,9 +1353,9 @@ function unitKws(u){
 }
 /* 兵种：步兵 / 炮兵 / 空军 / 舰船 —— 决定移动方式与射程 */
 const SHIP_IDS = ['us_missouri','us_carrier','uk_hood','uk_wales','uk_destroyer','jp_jinrai','jp_kachi'];
-const KIND_NAME = { inf:'步兵', art:'炮兵', air:'空军', ship:'舰船' };
-  const KIND_MOVE = { inf:'1 格，河流浅水可涉', art:'1 格，河流浅水可涉', air:'1–2 格，可越过山/水', ship:'海上 5 格，不能上陆' };
-const KIND_RANGE = { inf:1, art:4, air:2, ship:1 };
+const KIND_NAME = { inf:'步兵', art:'炮兵', air:'空军', para:'空降兵', ship:'舰船' };
+  const KIND_MOVE = { inf:'1 格，河流浅水可涉', art:'1 格，河流浅水可涉', air:'1–2 格，可越过山/水', para:'1 格，可在山地、河流、湖泊与海洋上移动', ship:'海上 5 格，不能上陆，可搭载 1 个单位' };
+const KIND_RANGE = { inf:1, art:4, air:2, para:1, ship:1 };
 /* 时代（进入 World 前先选节奏）：影响移动距离与总部血量 */
 const ERAS = {
   quick:    { name:'快速', mv:2,   hp:0.5, desc:'移动距离 ×2，总部血量 ÷2' },
@@ -1387,28 +1396,87 @@ function rangeOf(u){
   return KIND_RANGE[k] || 1;
 }
 const PIONEER_IDS = { de:'de_pioneer', kmt:'kmt_pioneer', ccp:'ccp_pioneer', jp:'jp_pioneer', us:'us_pioneer', uk:'uk_pioneer' };
+const PARA_PIONEER_IDS = { de:'de_pioneer_para', kmt:'kmt_pioneer_para', ccp:'ccp_pioneer_para', jp:'jp_pioneer_para', us:'us_pioneer_para', uk:'uk_pioneer_para' };
+function isPioneerCard(p, cardId){
+  if(!p || !cardId) return false;
+  return PIONEER_IDS[p.fac] === cardId || PARA_PIONEER_IDS[p.fac] === cardId;
+}
+/* 总部周围一圈是否有陆地（非水域、非山地）——没有的话（如东京）World 开局把开拓者全部换成开拓空降兵 */
+function hqHasLandNb(p, cells){
+  cells = cells || (S && S.cells);
+  if(!p || !p.hq || !cells) return true;
+  for(const d of DIRS){
+    const c = cells.get(hexKey(p.hq.q + d[0], p.hq.r + d[1]));
+    if(c && !isWater(c) && !isMountain(c)) return true;
+  }
+  return false;
+}
+/* World 地图专属：这些总部为 4 张开拓者 + 4 张开路空降兵（混合） */
+const MIXED_PARA_HQ = new Set(['悉尼', '雅加达']);
+/* World 模式卡组备牌后处理（仅 World 调用，标准六边形地图保持 3 张普通开拓者不变）：
+   - 东京等总部周围无陆地：8 张开拓者全部换为开拓空降兵
+   - 悉尼、雅加达：4 张开拓者 + 4 张开拓空降兵
+   - 任何总部：保证「起手之后的前 5 张」（即第 1~5 回合各抽的一张）里至少有 1 张开拓者（普通或空降兵）
+   dealN：本次洗牌后紧接着会先发几张起手牌（newGame 发 4 张起手；抽牌堆重新备牌时为 0）。 */
+function applyWorldPioneers(deck, p, dealN){
+  if(!deck || !p) return deck;
+  const pn = PIONEER_IDS[p.fac], pp = PARA_PIONEER_IDS[p.fac];
+  if(!pn || !pp || !CARD_MAP.has(pp)) return deck;
+  const hqCity = (p.cities || []).find(c => c.hq) || (p.cities || [])[0];
+  const nm = hqCity ? hqCity.name : '';
+  const paraN = MIXED_PARA_HQ.has(nm) ? 4 : (hqHasLandNb(p) ? 0 : 8);
+  const out = deck.slice();
+  if(paraN > 0){
+    const idxs = [];
+    for(let i = 0; i < out.length; i++) if(out[i] === pn) idxs.push(i);
+    for(let i = idxs.length - 1; i > 0; i--){ const j = rnd(i + 1); const t = idxs[i]; idxs[i] = idxs[j]; idxs[j] = t; }
+    for(let k = 0; k < paraN && k < idxs.length; k++) out[idxs[k]] = pp;
+  }
+  const start = Math.max(0, dealN | 0);
+  if(start < out.length){
+    const end = Math.min(start + 5, out.length);
+    const isPio = id => id === pn || id === pp;
+    let has = false;
+    for(let i = start; i < end; i++){ if(isPio(out[i])){ has = true; break; } }
+    if(!has){
+      let k = -1;
+      for(let i = 0; i < out.length; i++){
+        if(!isPio(out[i])) continue;
+        if(i >= start && i < end) continue;
+        k = i; break;
+      }
+      if(k >= 0){
+        const slot = start + rnd(end - start);
+        const tmp = out[slot]; out[slot] = out[k]; out[k] = tmp;
+      }
+    }
+  }
+  return out;
+}
 function initialPool(fac){
-  const pio = PIONEER_IDS[fac];
-  const out = (FAC_CARDS[fac] || []).filter(c => !c.exp && c.id !== pio).map(c => c.id);
+  const pio = PIONEER_IDS[fac], para = PARA_PIONEER_IDS[fac];
+  const out = (FAC_CARDS[fac] || []).filter(c => !c.exp && c.id !== pio && c.id !== para).map(c => c.id);
   if(pio) out.push(pio, pio, pio);
   return out;
 }
-/* 卡组里固定 3 张开拓者 */
-function ensurePioneers(deck, fac){
+/* 卡组里的开拓者数量：标准地图 3 张、World 地图 8 张 */
+function pioneerQuota(world){ return world ? 8 : 3; }
+function ensurePioneers(deck, fac, quota){
   const pio = PIONEER_IDS[fac];
+  const want = Math.max(0, quota == null ? 3 : quota);
   if(!pio || !CARD_MAP.has(pio) || !deck || !deck.length) return deck;
   let have = deck.filter(id => id === pio).length;
-  if(have > 3){
+  if(have > want){
     /* 多出来的开拓者换成同阵营其他卡，保持牌堆总张数不变 */
     const pool = initialPool(fac).filter(id => id !== pio);
-    let extra = have - 3;
+    let extra = have - want;
     for(let i = 0; i < deck.length && extra > 0; i++){
       if(deck[i] === pio){ deck[i] = pool.length ? pool[rnd(pool.length)] : deck[i]; extra--; }
     }
-    have = 3;
+    have = want;
   }
   let guard = 0;
-  while(have < 3 && guard++ < 400){
+  while(have < want && guard++ < 400){
     const idx = [];
     for(let i = 0; i < deck.length; i++) if(deck[i] !== pio) idx.push(i);
     if(!idx.length) break;
@@ -2308,70 +2376,82 @@ function buildCells(R){
 /* 55 列 × 27 行，等距圆柱投影：# 陆地  . 海洋  ^ 山脉  * 雪山  ~ 河流 */
 const WORLD_RH = 30, WORLD_W = 55, WORLD_COLS = 111, WORLD_ROWS = 62;
 const WORLD_LAT_TOP = 84, WORLD_LAT_BOT = -90;   // 掩码覆盖的纬度带（含南极）
-const WORLD_MASK = [
-  '.............................TTTTTTT.....TTTTTTTT..............................................................',
-  '..........................TTTTTTTT.TTTTTTTTTTTTTTT.........TT.TT....................TT.........................',
-  '..................TT........TTT...TTTTTTTTTTTTTTTT..........T..........................T.......................',
-  '.................TT...................TTTTTTTTTTT.......................T.........TTTTTTT......................',
-  'T................T.TTTT...T.TTTTT......TTTTTTTTTT.......................T...TTTTTTTTTTTTTTTTTTT.TTTTTT.........',
-  '....TTTTTTTTTTTTTTTT..T...TT.T..TT.....TTTTTTTT..............TTTTTT......TTT.T.TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-  '###.#########################....#.#...#####....###........^^#.###..#####^^####################################',
-  '.....###^^#################.......#.....##................^^#.###########^#####################################',
-  '.....###.^.^^#############......##.......................^^##.#.#########^#############################..##....',
-  '..............^^###########.....####..................#...###.###########^########################......##.....',
-  '...............^^#############.#######...............##...#...###########^########################.....##......',
-  '................^^####################................##.################^##########^^##############...........',
-  '..................^###############.#.##................###~~~########~#~#^^#######^^^###############...........',
-  '.................^^^#############^##...................##^^^^^###..##~~.########DDDDDDDDDDD#######.............',
-  '.................^DDDD##########^^...................#####.#.###....^^.######^^^DDDDDDDDDDD######..^...........',
-  '.................#DDDD#########^^....................###..#.###.#####^^.########DDDDDDDDDDD####................',
-  '..................DDDDD########^.....................##....#..#.#######.########DDDDDDDDDDD#..#...^............',
-  '..................DDDDD####~##^^......................##^^^......#.##^^###DDDD*^#######^^#^^..#.#^#............',
-  '...................DDDD####~###......................DDDDDDD..D...DD##^^##DDDD#^*^######^^^~~..................',
-  '.....................DD^##.#..#.....................DDDDDDDDDDDDDDDDDD.DDDDDDD###^***^####~##..................',
-  '......................#^#.....#....................DDDDDDDDDDDDDDD.DDDD..DDDDD#~~~###########..................',
-  '.....................#.^^..........................DDDDDDDDDDDDDDD.DDDDDDD...#####~#########...................',
-  '.......................#^#..#..#..................DDDDDDDDDDDDDDDDD.DDDDDD...#####..RRRR.R.....................',
-  '........................####...#.#.................DDDDDDDDDDDDDDDD.DDDDD.....###....RRR.......................',
-  '...........................###....................DDDDDDDDDDDDDDDDDD.DD.......##......RRR...R..................',
-  '.............................#....................###############~#^#..........#.......RR......................',
-  '.............................#..#.###..............#############~##^###........#.............R.................',
-  '................................#^####..............###################.........#.....R....R...................',
-  '................................RRRRRRRR..................RRRRRRR#####...............R.....R...................',
-  '...............................RRRRRRRRR..................RRRRRRR####.................R..RRR...................',
-  '...............................RRRRRRRRRRR................RRRRRRR###...................R.RR.R...R..............',
-  '..............................#RRRRRRRRRRR##...............RRRRRR###...................R....R....RRR...........',
-  '...............................RRRRRRRRRRR###..............#########....................RR........RRR..........',
-  '...............................RRRRRRRRRRR##................########........................R........#.........',
-  '................................RRRRRRRRRR##................########............................##.#...........',
-  '................................#^#######^##...............#########..#.......................####.#...........',
-  '..................................D######^^................DDDD####..DD......................#######^..........',
-  '..................................D#######^.................DDD###...D.....................DDDDDDDDD^^....#....',
-  '..................................D######...................DDD#^#...D....................#DDDDDDDDD#^.........',
-  '..................................D######...................DDD#^^.........................DDDDDDDDD#^#........',
-  '.................................^######.....................DD#^..........................DDDDDDDDD#^#........',
-  '.................................^#####......................DD#...........................DDD...DDD^^#........',
-  '.................................^####............................................................##^#.........',
-  '.................................DDD##.............................................................#^........##',
-  '.................................DDD.........................................................................#.',
-  '.................................DD.........................................................................#..',
-  '................................#DD........................................................................#...',
-  '................................#DD............................................................................',
-  '................................##.............................................................................',
-  '..................................#............................................................................',
+const WORLD_MASK_2 = [
+  '...................................................................................TTTTTTT.....TTTTTTTT........',
+  '..TT.TT....................TT...................................................TTTTTTTT.TTTTTTTTTTTTTTT.......',
+  '...T..........................T.........................................TT........TTT...TTTTTTTTTTTTTTTT.......',
+  '...............T.........TTTTTTT.......................................TT...................TTTTTTTTTTT........',
+  '...............T...TTTTTTTTTTTTTTTTTTT.TTTTTT.........T................T.TTTT...T.TTTTT......TTTTTTTTTT........',
+  '....TTTTTT......TTT.T.TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT....TTTTTTTTTTTTTTTT..T...TT.T..TT.....TTTTTTTT..........',
+  '..^^#.###..#####^^#######################################.#########################....#.#...#####....###......',
+  '.^^#.###########^#####################################.....###^^#################.......#.....##...............',
+  '^^##.#.#########^#############################..##.........###.^.^^#############......##.......................',
+  '.###.###########^########################......##...................^^###########.....####..................#..',
+  '.#...###########^########################.....##..........#..........^^#############.#######...............##..',
+  '################^##########^^##############............##.............^^####################................##.',
+  '#~~~########~#~#^^#######^^^###############.............................^###############.#.##................##',
+  '^^^^^###..##~~.########DDDDDDDDDDD#######..............................^^^#############^##...................##',
+  '#.#.###....^^.######^^^DDDDDDDDDDD######..^............................^DDDD##########^^...................####',
+  '.#.###.#####^^.########DDDDDDDDDDD####.................................#DDDD#########^^....................###.',
+  '..#..#.#######.########DDDDDDDDDDD#..#...^..............................DDDDD########^.....................##..',
+  '^^......#.##^^###DDDD*^#######^^#^^..#.#^#..............................DDDDD####~##^^......................##^',
+  'DDD..D...DD##^^##DDDD#^*^######^^^~~.....................................DDDD####~###......................DDDD',
+  'DDDDDDDDDDDDD.DDDDDDD###^***^####~##..................#....................DD^##.#..#.....................DDDDD',
+  'DDDDDDDDD.DDDD..DDDDD#~~~###########........................................#^#.....#....................DDDDDD',
+  'DDDDDDDDD.DDDDDDD...#####~#########........................................#.^^..........................DDDDDD',
+  'DDDDDDDDDD.DDDDDD...#####..RRRR.R...........................##...............#^#..#..#..................DDDDDDD',
+  'DDDDDDDDDD.DDDDD.....###....RRR...............................................####...#.#.................DDDDDD',
+  'DDDDDDDDDDD.DD.......##......RRR...R.......#.....................................###....................DDDDDDD',
+  '########~#^#..........#.......RR...........#.......................................#....................#######',
+  '#######~##^###........#.............R..............................................#..#.###..............######',
+  '##############.........#.....R....R...................................................#^####..............#####',
+  '.RRRRRRR#####...............R.....R...................................................RRRRRRRR.................',
+  '.RRRRRRR####.................R..RRR..................................................RRRRRRRRR.................',
+  '.RRRRRRR###...................R.RR.R...R.........................................#...RRRRRRRRRRR...............',
+  '..RRRRRR###...................R....R....RRR.........................................#RRRRRRRRRRR##.............',
+  '..#########....................RR........RRR.........................................RRRRRRRRRRR###............',
+  '...########........................R........#........................................RRRRRRRRRRR##.............',
+  '...########............................##.#.............#.............................RRRRRRRRRR##.............',
+  '..#########..#.......................####.#...........................................#^#######^##.............',
+  '..DDDD####..DD......................#######^.........#.........#........................D######^^..............',
+  '...DDD###...D.....................DDDDDDDDD^^....#......................................D#######^..............',
+  '...DDD#^#...D....................#DDDDDDDDD#^...........................................D######................',
+  '...DDD#^^.........................DDDDDDDDD#^#..........................................D######................',
+  '....DD#^..........................DDDDDDDDD#^#.........................................^######.................',
+  '....DD#...........................DDD...DDD^^#.........................................^#####..................',
+  '.........................................##^#..........................................^####...................',
+  '..........................................#^........##.................................DDD##...................',
+  '....................................................#..................................DDD.....................',
+  '...................................................#...................................DD......................',
+  '..................................................#...................................#DD......................',
+  '......................................................................................#DD......................',
+  '......................................................................................##.......................',
+  '........................................................................................#......................',
   '...............................................................................................................',
   '...............................................................................................................',
   '...............................................................................................................',
-  '...................................T....................................T..............T..T....................',
-  '...................................T................................TTTTTTTTT...TTTTTTTTTTTTTTTTTTTTTTT........',
-  '................................TT.TT...............TTTTTTTTTTTTTTTTTTTTTTTT..TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT...',
-  '.............TTTTTTTT...TTTTTTTTTTTT...............TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT....',
-  '.......T.TTTTTTTTTTTTTTTTTTTTTTT..............TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT.....',
-  '..........TTTTTTTTTTTTTTTTTTTTTT.......TTT.....TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT......',
-  '........TTTTTTTTTTTTTTTTTTTTTTTTTTTTT.TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT....',
+  '...............T..............T..T.......................................................T.....................',
+  '...........TTTTTTTTT...TTTTTTTTTTTTTTTTTTTTTTT...........................................T.....................',
+  'TTTTTTTTTTTTTTTTTTT..TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT...................................TT.TT...............TTTTT',
+  'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT.................TTTTTTTT...TTTTTTTTTTTT...............TTTTTT',
+  'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT............T.TTTTTTTTTTTTTTTTTTTTTTT..............TTTTTTTTTTT',
+  'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT................TTTTTTTTTTTTTTTTTTTTTT.......TTT.....TTTTTTTTTT',
+  'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT............TTTTTTTTTTTTTTTTTTTTTTTTTTTTT.TTTTTTTTTTTTTTTTTTT',
   '***************************************************************************************************************',
   '***************************************************************************************************************',
 ];
+/* World1：原始格林尼治居中海岸线（由 World2 反滚 54 列还原，并剔除后加的太平洋岛屿） */
+const WORLD_ISLANDS = [[60,22],[61,22],[54,19],[55,11],[56,11],[58,10],[43,25],[43,24],[53,36],[56,34],[63,36],[81,30]];
+const WORLD_MASK_1 = WORLD_MASK_2.map((line, row) => {
+  const out = [];
+  for(let o = 0; o < WORLD_COLS; o++) out.push(line.charAt((o + 54) % WORLD_COLS) || '.');
+  for(const [c, rr] of WORLD_ISLANDS) if(rr === row) out[(c - 54 + WORLD_COLS) % WORLD_COLS] = '.';
+  return out.join('');
+});
+const MAP_DEF = {
+  world1: { mask: WORLD_MASK_1, offset: 0 },
+  world2: { mask: WORLD_MASK_2, offset: 54 }   // +54：地图以白令海峡为中心
+};
 /* 二战名城作为世界地图的大本营锚点（fac 为该阵营偏好） */
 const WORLD_ANCHORS = [
   { fac:'de',  name:'柏林',   lon:13.4,  lat:52.5 },
@@ -2396,10 +2476,11 @@ const WORLD_ANCHORS = [
   { fac:null,  name:'布宜诺斯艾利斯', lon:-58.4, lat:-34.6 }
 ];
 function worldColOf(q, r){ return Math.round(q + r / 2 + WORLD_W); }
-function buildWorldCells(){
+function buildWorldCells(mapKey){
+  const def = MAP_DEF[mapKey] || MAP_DEF.world2;
   const cells = new Map();
   for(let r = -WORLD_RH; r < WORLD_ROWS - WORLD_RH; r++){
-    for(let q = -WORLD_W - 1; q <= WORLD_W + 1; q++){
+    for(let q = -WORLD_W - WORLD_RH - 2; q <= WORLD_W + WORLD_RH + 2; q++){   // 每行铺满 0..110 列，避免行端裁掉名城
       const x = q + r / 2;
       if(x < -WORLD_W || x > WORLD_W) continue;
       cells.set(hexKey(q, r), { q, r, owner:null, unit:null, terrain:'plain', gap:false, river:false, ford:false, wid:null, snow:false, biome:null });
@@ -2407,7 +2488,7 @@ function buildWorldCells(){
   }
   for(const c of cells.values()){
     const row = c.r + WORLD_RH, col = worldColOf(c.q, c.r);
-    const line = WORLD_MASK[row] || '';
+    const line = def.mask[row] || '';
     const ch = line.charAt(col) || '.';
     if(ch === '.'){ c.terrain = 'water'; }
     else if(ch === '~'){ c.terrain = 'water'; c.river = true; }
@@ -2421,7 +2502,8 @@ function buildWorldCells(){
 function worldCellNear(lon, lat, cells){
   cells = cells || S.cells;
   const row = Math.max(0, Math.min(WORLD_ROWS - 1, Math.floor((WORLD_LAT_TOP - lat) / (WORLD_LAT_TOP - WORLD_LAT_BOT) * WORLD_ROWS)));
-  const col = Math.max(0, Math.min(WORLD_COLS - 1, Math.floor((lon + 180) / 360 * WORLD_COLS)));
+  const def = MAP_DEF[(S && S.mapKey) || 'world2'] || MAP_DEF.world2;
+  const col = Math.max(0, Math.min(WORLD_COLS - 1, (Math.floor((lon + 180) / 360 * WORLD_COLS) + def.offset) % WORLD_COLS));
   const r0 = row - WORLD_RH;
   let best = null, bd = 1e9;
   for(const c of cells.values()){
@@ -3100,7 +3182,7 @@ function newGame(cfg){
   const world = !!cfg.world;
   const eraKey = ERAS[cfg.era] ? cfg.era : 'standard';
   const hp0 = Math.max(4, Math.round((cfg.hp || 20) * eraHpMul(eraKey)));
-  const cells = world ? buildWorldCells() : buildCells(cfg.radius);
+  const cells = world ? buildWorldCells(cfg.mapKey) : buildCells(cfg.radius);
   const players = [];
   const seats = cfg.seats || [];
   for(let i = 0; i < cfg.count; i++){
@@ -3117,7 +3199,7 @@ function newGame(cfg){
   assignPlayerColors(players);
   const map = world ? { regions:[], water:new Map() } : genTerrain(cells, cfg.radius, cfg.count);
   S = {
-    world, era:eraKey, radius:world ? 0 : cfg.radius,
+    world, mapKey:cfg.mapKey || 'world2', era:eraKey, radius:world ? 0 : cfg.radius,
     deckSize: world ? 160 : deckSizeTotal(cfg.radius, cfg.deckSize),
     extent: world ? cellExtent(cells) : null,
     cells, players, units:new Map(),
@@ -3135,8 +3217,9 @@ function newGame(cfg){
   });
   for(const p of players){
     for(const d of DIRS){
+      /* 大本营周围 6 格全部算初始领地（山地与海域也算） */
       const c = cells.get(hexKey(p.hq.q + d[0], p.hq.r + d[1]));
-      if(c && c.owner === null && !isMountain(c) && !isWater(c)) c.owner = p.id;
+      if(c && c.owner === null) c.owner = p.id;
     }
   }
   for(const p of players){ if(isTestAccount(p)) spawnTestShips(p, 10); }
@@ -3149,7 +3232,8 @@ function newGame(cfg){
       p.deck = buildDeck(p.fac, S.deckSize);
     }
   }
-  for(const p of players) p.deck = ensurePioneers(p.deck, p.fac);
+  for(const p of players) p.deck = ensurePioneers(p.deck, p.fac, pioneerQuota(S.world));
+  if(world) for(const p of players) p.deck = applyWorldPioneers(p.deck, p, 4);
   for(const p of players) for(let k = 0; k < 4; k++) drawCard(p, true);
   S.log.push('战场展开：' + players.map(p => p.name + '（' + FACTIONS[p.fac].name + '）').join('、'));
   UI = { sel:null, card:null, move:new Set(), atk:new Set(), deploy:new Set(), order:new Set() };
@@ -3166,7 +3250,7 @@ function drawCard(p, silent){
         p.discard = [];
         if(!silent) logMsg('♻ ' + p.name + ' 牌堆用尽，弃牌堆 ' + p.deck.length + ' 张洗回牌堆');
       } else {
-        p.deck = buildDeck(p.fac, S.deckSize || 100);
+        p.deck = applyWorldPioneers(ensurePioneers(buildDeck(p.fac, S.deckSize || 100), p.fac, pioneerQuota(true)), p, 0);
         if(!silent) logMsg('♻ ' + p.name + ' 无牌可抽，重新备牌 ' + p.deck.length + ' 张');
       }
     } else {
@@ -3278,16 +3362,17 @@ function renderInfo(){
         + '<div class="up-head" style="--fc:' + col + '"><div class="up-name">' + esc(u.name) + '</div>'
         + '<div class="up-sub">' + FACTIONS[p.fac].name + ' · ' + KIND_NAME[kindOf(u)] + ' · 移动 ' + KIND_MOVE[kindOf(u)] + '</div></div>'
         + '<div class="up-stats">'
-        + '<div class="up-stat"><span>攻 击</span><b>' + u.atk + '</b></div>'
-        + '<div class="up-stat"><span>防 御</span><b>' + u.hp + ' / ' + u.hpMax + '</b></div>'
+        + '<div class="up-stat"><span>攻 击</span><b>' + comboAtk(u) + '</b></div>'
+        + '<div class="up-stat"><span>防 御</span><b>' + shipHpTotal(u) + ' / ' + (u.hpMax + (u.cargo ? u.cargo.hpMax : 0)) + '</b></div>'
+        + (u.cargo ? '<div class="up-kw" style="margin-top:4px">搭载：<i>' + esc(u.cargo.name) + '（攻 ' + u.cargo.atk + ' · 防 ' + u.cargo.hp + '/' + u.cargo.hpMax + '）</i> · 按 E 脱离</div>' : '')
         + '<div class="up-stat"><span>行动花费</span><b>' + (u.op === 0 ? 0 : (u.op || 1)) + '</b></div>'
         + '<div class="up-stat"><span>射 程</span><b>' + rangeOf(u) + ' 格</b></div>'
         + '</div>'
-        + (kws.length ? '<div class="up-kw">' + kws.map(k => '<i>' + esc(k) + '</i>').join('') + '</div>' : '')
+        + ((kws.length || u.doom) ? '<div class="up-kw">' + kws.map(k => '<i>' + esc(k) + '</i>').join('') + (u.doom ? '<i>☠ 回合结束时消灭</i>' : '') + '</div>' : '')
         + '<div class="up-text">' + esc(card.text || '—') + '</div>'
         + '<div class="up-state">本回合：' + (st.length ? '<b>' + st.join(' · ') + '</b>' : '待行动')
         + (u.hasMoved ? '<br><b>移动过的单位不能攻击</b>' : '') + '</div>'
-        + (u.cardId && PIONEER_IDS[p.fac] === u.cardId ? '<button class="btn btn-primary" id="btn-found" style="width:100%;margin-top:8px">建 立 城 市</button>' : '')
+        + (isPioneerCard(p, u.cardId) ? '<button class="btn btn-primary" id="btn-found" style="width:100%;margin-top:8px">建 立 城 市</button>' : '')
         + '</div>';
     }
   } else {
@@ -3319,8 +3404,8 @@ function tipFor(u){
   const kws = unitKws(u);
   return '<div class="n">' + esc(u.name) + '</div>'
     + '<div class="s">' + esc(owner.name) + ' · ' + FACTIONS[owner.fac].name + ' · ' + rngLabel(u) + '</div>'
-    + (kws.length ? '<div class="kw">' + kws.map(k => '<i>' + esc(k) + '</i>').join('') + '</div>' : '')
-    + '<div class="txt">攻 ' + u.atk + ' · 防 ' + u.hp + '/' + u.hpMax + ' · 行动 ' + (u.op || 1) + '<br>'
+    + ((kws.length || u.doom) ? '<div class="kw">' + kws.map(k => '<i>' + esc(k) + '</i>').join('') + (u.doom ? '<i>☠ 回合结束时消灭</i>' : '') + '</div>' : '')
+    + '<div class="txt">攻 ' + comboAtk(u) + ' · 防 ' + shipHpTotal(u) + '/' + (u.hpMax + (u.cargo ? u.cargo.hpMax : 0)) + ' · 行动 ' + (u.op || 1) + (u.cargo ? ' · 搭载 ' + u.cargo.name : '') + '<br>'
     + esc(card.text || '—') + '</div>';
 }
 function hideTip(){
@@ -3410,17 +3495,20 @@ function renderBoard(){
     };
     const BAND = (c.biome && BIOME[c.biome]) ? BIOME[c.biome] : PLAINS;
     let fill = BAND[ph], stroke = 'rgba(224,206,150,0.26)', sw = 1.4;   // 平原：干草原
+    let baseHex = BAND[ph];
     if(isWater(c)){
       fill = isRiver(c) ? 'rgba(72,116,108,0.96)' : 'rgba(42,84,86,0.96)';
+      baseHex = isRiver(c) ? '#48746c' : '#2a5456';
       stroke = isRiver(c) ? 'rgba(178,222,196,0.50)' : 'rgba(150,204,190,0.44)';
     } else if(isSnow(c)){
-      fill = '#e7e0c6'; stroke = 'rgba(250,246,232,0.90)';            // 雪山：脏雪
+      fill = '#e7e0c6'; baseHex = '#e7e0c6'; stroke = 'rgba(250,246,232,0.90)';            // 雪山：脏雪
     } else if(isMountain(c)){
-      fill = MTNS[ph]; stroke = 'rgba(150,196,128,0.46)';             // 山脉：深林地
+      fill = MTNS[ph]; baseHex = MTNS[ph]; stroke = 'rgba(150,196,128,0.46)';             // 山脉：深林地
     }
-    if(c.owner !== null && !isWater(c) && !isMountain(c)){
+    if(c.owner !== null){
       const col = pcolor(S.players[c.owner]);
-      fill = mixHex(BAND[ph], col, 0.46); stroke = rgba(col, 1); sw = 3.0;
+      const hard = isWater(c) || isMountain(c);
+      fill = mixHex(baseHex, col, hard ? 0.38 : 0.46); stroke = rgba(col, 1); sw = 3.0;
     }
     let cls = 'cell';
     const showMyUi = !LAN.active || S.turnIndex === lanViewerId();
@@ -3434,10 +3522,10 @@ function renderBoard(){
     const cityHere = cityAt(c.q, c.r);
     const hqP = S.players.find(p => p.hq && p.hq.q === c.q && p.hq.r === c.r);
     let tip = ['(' + c.q + ',' + c.r + ')'];
-    if(isRiver(c)) tip.push('河流浅水 · 步兵/炮兵可涉水，舰船与空军可停留');
-    else if(isWater(c)) tip.push('湖泊深水 · 仅舰船与空军可停留，步兵/炮兵不可进入');
+    if(isRiver(c)) tip.push('河流浅水 · 步兵/炮兵可涉水，舰船、空军与空降兵可停留');
+    else if(isWater(c)) tip.push('湖泊深水 · 仅舰船、空军与空降兵可停留，步兵/炮兵不可进入');
     if(isSnow(c)) tip.push('雪山 · 任何单位都不可进入，也无法飞越');
-    else if(isMountain(c)) tip.push('山脉 · 仅空军可停留');
+    else if(isMountain(c)) tip.push('山脉 · 仅空军与空降兵可停留');
     else if(c.biome === 'D') tip.push('沙漠地带');
     else if(c.biome === 'R') tip.push('热带丛林');
     else if(c.biome === 'T') tip.push('苔原冰原');
@@ -3446,7 +3534,7 @@ function renderBoard(){
     else if(!isMountain(c) && !isWater(c)) tip.push('无主地带');
     if(c.unit){
       const u = S.units.get(c.unit);
-      if(u) tip.push(KIND_NAME[kindOf(u)] + ' ' + u.name + ' 攻' + u.atk + '/防' + u.hp + ' 射程' + rangeOf(u));
+      if(u) tip.push(KIND_NAME[kindOf(u)] + ' ' + u.name + ' 攻' + comboAtk(u) + '/防' + shipHpTotal(u) + ' 射程' + rangeOf(u) + (u.cargo ? ' · 搭载 ' + u.cargo.name : '') + (u.doom ? ' · ☠ 回合结束时消灭' : ''));
     }
 
     s += '<g class="' + cls + '" data-key="' + k + '">';
@@ -3487,8 +3575,20 @@ function renderBoard(){
         const gd = u.guard;
         s += '<polygon points="' + hexPoints(px.x, px.y, SZ * 0.74) + '" fill="' + rgba(col, 0.94) + '" stroke="' + (gd ? '#ffd166' : '#070c0f') + '" stroke-width="' + (gd ? 2.8 : 1.6) + '"/>';
         s += '<text class="u-name" x="' + px.x + '" y="' + (px.y - SZ * 0.17) + '" text-anchor="middle" dominant-baseline="middle">' + esc(nm) + '</text>';
-        s += '<text class="u-stat" x="' + (px.x - SZ * 0.30) + '" y="' + (px.y + SZ * 0.40) + '" text-anchor="middle" fill="#ffd9a0">' + u.atk + '</text>';
-        s += '<text class="u-stat" x="' + (px.x + SZ * 0.30) + '" y="' + (px.y + SZ * 0.40) + '" text-anchor="middle" fill="' + (u.hp < u.hpMax ? '#ff9b8c' : '#f2e6cd') + '">' + u.hp + '</text>';
+        s += '<text class="u-stat" x="' + (px.x - SZ * 0.30) + '" y="' + (px.y + SZ * 0.40) + '" text-anchor="middle" fill="#ffd9a0">' + comboAtk(u) + '</text>';
+        s += '<text class="u-stat" x="' + (px.x + SZ * 0.30) + '" y="' + (px.y + SZ * 0.40) + '" text-anchor="middle" fill="' + (u.hp < u.hpMax ? '#ff9b8c' : '#f2e6cd') + '">' + shipHpTotal(u) + '</text>';
+        if(u.cargo) s += '<text class="u-name" x="' + px.x + '" y="' + (px.y + SZ * 0.18) + '" text-anchor="middle" dominant-baseline="middle" style="font-size:7px;fill:#ffe9b8">+' + esc(shortName(u.cargo.name)) + '</text>';
+        if(u.doom){
+          /* 回合结束时将被消灭的单位：右上角标骷髅头 */
+          const sx = hqP ? px.x - SZ * 0.44 : px.x + SZ * 0.44, sy = px.y - SZ * 0.46, r = SZ * 0.27;
+          s += '<g pointer-events="none">'
+            + '<circle cx="' + sx + '" cy="' + (sy - r * 0.12) + '" r="' + (r * 0.86) + '" fill="#f5ecd8" stroke="#140d08" stroke-width="1.5"/>'
+            + '<path d="M ' + (sx - r * 0.52) + ',' + (sy + r * 0.36) + ' L ' + (sx - r * 0.40) + ',' + (sy + r * 0.84) + ' Q ' + sx + ',' + (sy + r * 1.06) + ' ' + (sx + r * 0.40) + ',' + (sy + r * 0.84) + ' L ' + (sx + r * 0.52) + ',' + (sy + r * 0.36) + ' Z" fill="#f5ecd8" stroke="#140d08" stroke-width="1.5" stroke-linejoin="round"/>'
+            + '<circle cx="' + (sx - r * 0.34) + '" cy="' + (sy - r * 0.14) + '" r="' + (r * 0.24) + '" fill="#140d08"/>'
+            + '<circle cx="' + (sx + r * 0.34) + '" cy="' + (sy - r * 0.14) + '" r="' + (r * 0.24) + '" fill="#140d08"/>'
+            + '<polygon points="' + sx + ',' + (sy + r * 0.08) + ' ' + (sx - r * 0.14) + ',' + (sy + r * 0.32) + ' ' + (sx + r * 0.14) + ',' + (sy + r * 0.32) + '" fill="#140d08"/>'
+            + '</g>';
+        }
         if(hqP){
           s += '<circle cx="' + (px.x + SZ * 0.52) + '" cy="' + (px.y - SZ * 0.52) + '" r="' + (SZ * 0.24) + '" fill="#070c0f" stroke="' + pcolor(hqP) + '" stroke-width="1.2"/>';
           s += '<text class="hq-cn" x="' + (px.x + SZ * 0.52) + '" y="' + (px.y - SZ * 0.52) + '" text-anchor="middle" dominant-baseline="middle">' + Math.max(0, hqP.hp) + '</text>';
@@ -3685,6 +3785,11 @@ function foundCity(p, u){
   p.cities.push(city);
   const cell = S.cells.get(hexKey(u.q, u.r));
   if(cell && cell.owner === null) cell.owner = p.id;
+  /* 新城市周围 6 格同样并入己方领地（山地与海域也算） */
+  for(const d of DIRS){
+    const nb = S.cells.get(hexKey(u.q + d[0], u.r + d[1]));
+    if(nb && nb.owner === null) nb.owner = p.id;
+  }
   destroyUnit(u, null, true);
   logMsg('🏙 ' + p.name + ' 在 (' + city.q + ',' + city.r + ') 建立城市「' + city.name + '」（' + hp + ' 血）');
   clearSel();
@@ -3722,6 +3827,101 @@ function nearEnemyHQ(c, meId){
   }
   return false;
 }
+/* ---------------------- 舰船搭载单位 ---------------------- */
+function shipDocked(u){
+  const c = S.cells.get(hexKey(u.q, u.r));
+  if(!c) return false;
+  for(const d of DIRS){
+    const nb = S.cells.get(hexKey(u.q + d[0], u.r + d[1]));
+    if(nb && !isWater(nb)) return true;
+  }
+  return false;
+}
+function cargoKindOk(cell, cargo){
+  const k = kindOf(cargo);
+  if(k === 'air' || k === 'para') return !isSnow(cell);
+  return footPass(cell);
+}
+function canEmbark(ship, unit){
+  if(!ship || !unit || ship.kind !== 'ship' || unit.kind === 'ship') return false;
+  if(ship.cargo) return false;
+  if(unit.owner !== ship.owner) return false;
+  if(!(unit.hp > 0)) return false;
+  if(hexDist(ship, unit) !== 1) return false;
+  return shipDocked(ship);
+}
+function embarkCellOk(ship, cell){
+  if(!cell || cell.unit || hqOwnerAt(cell.q, cell.r)) return false;
+  const cargo = ship.cargo;
+  if(!cargo) return false;
+  if(hexDist(ship, cell) !== 1) return false;
+  return cargoKindOk(cell, cargo);
+}
+function comboAtk(ship){ return ship.atk + (ship.cargo ? ship.cargo.atk : 0); }
+function shipHpTotal(ship){ return Math.max(0, ship.hp) + (ship.cargo ? Math.max(0, ship.cargo.hp) : 0); }
+function sinkCargo(ship){
+  const c = ship && ship.cargo;
+  if(!c) return;
+  ship.cargo = null;
+  const ow = S.players[c.owner];
+  if(ow && CARD_MAP.has(c.cardId)) ow.discard.push(c.cardId);
+  if(!S.over) logMsg('✖ ' + (ow ? ow.name + ' 的 ' : '') + c.name + ' 在舰船搭载中被毁');
+}
+function damageShip(ship, dmg){
+  if(dmg <= 0) return;
+  if(ship.cargo){
+    const c = ship.cargo;
+    if(c.hp > dmg){ c.hp -= dmg; return; }
+    /* 搭载单位血量被打到 0 即被毁，剩余伤害才转给舰船 */
+    dmg = Math.max(0, dmg - Math.max(0, c.hp));
+    sinkCargo(ship);
+  }
+  ship.hp -= dmg;
+}
+function doLoad(ship, unit){
+  const p = S.players[S.turnIndex];
+  if(!canEmbark(ship, unit)) return;
+  const cell = S.cells.get(hexKey(unit.q, unit.r));
+  if(cell && cell.unit === unit.uid) cell.unit = null;
+  S.units.delete(unit.uid);
+  unit.q = ship.q; unit.r = ship.r;
+  ship.cargo = unit;
+  logMsg('🚢 ' + p.name + ' 的 ' + ship.name + ' 搭载了 ' + unit.name);
+  UI.sel = ship.uid;
+  clearSel(); computeTargets(); renderAll(); maybeAutoEnd();
+}
+function doUnload(ship, cell){
+  const p = S.players[S.turnIndex];
+  if(!ship.cargo) return;
+  if(ship.cargo.hp <= 0){ sinkCargo(ship); clearSel(); computeTargets(); renderAll(); return; }
+  if(!embarkCellOk(ship, cell)) return;
+  const cargo = ship.cargo; ship.cargo = null;
+  cargo.q = cell.q; cargo.r = cell.r;
+  cell.unit = cargo.uid;
+  S.units.set(cargo.uid, cargo);
+  logMsg('⛱ ' + p.name + ' 的 ' + cargo.name + ' 从 ' + ship.name + ' 卸位于 (' + cell.q + ',' + cell.r + ')');
+  UI.sel = cargo.uid;
+  clearSel(); computeTargets(); renderAll(); maybeAutoEnd();
+}
+function autoUnloadCell(ship){
+  for(const d of DIRS){
+    const nb = S.cells.get(hexKey(ship.q + d[0], ship.r + d[1]));
+    if(embarkCellOk(ship, nb)) return nb;
+  }
+  return null;
+}
+function tryUnloadSelected(){
+  if(!S || S.over || overlayOpen()) return false;
+  if(LAN.active && LAN.role !== 'host') return false;
+  const cur = S.players[S.turnIndex];
+  const u = UI.sel !== null ? S.units.get(UI.sel) : null;
+  if(!u || u.owner !== cur.id || u.kind !== 'ship' || !u.cargo) return false;
+  const cell = autoUnloadCell(u);
+  if(!cell){ toast('周围没有可脱离的相邻格', true); return true; }
+  doUnload(u, cell);
+  return true;
+}
+
 function reachable(u){
   const res = new Set();
   const kind = kindOf(u);
@@ -3731,6 +3931,7 @@ function reachable(u){
     if(c.unit && c.unit !== u.uid) return false;
     if(hqOwnerAt(c.q, c.r)) return false;
     if(kind === 'air') return !isSnow(c);                    // 空军可停在山脉与水面，雪山不行
+    if(kind === 'para') return !isSnow(c);                   // 空降兵可在山地、河流、湖泊与海洋上移动，雪山不行
     if(kind === 'ship') return isWater(c);                   // 舰船只能在水面航行
     return footPass(c);                                      // 步兵/炮兵不可过山；河流浅水可涉水，湖泊不可
   };
@@ -3830,7 +4031,7 @@ function attackTargets(u){
   return set;
 }
 function computeTargets(){
-  UI.move = new Set(); UI.atk = new Set(); UI.deploy = new Set(); UI.order = new Set();
+  UI.move = new Set(); UI.atk = new Set(); UI.deploy = new Set(); UI.order = new Set(); UI.load = new Set(); UI.unload = new Set();
   if(!S) return;
   const cur = S.players[S.turnIndex];
   // 待选目标的效果（部署效果 / 指令指定目标）
@@ -3856,6 +4057,21 @@ function computeTargets(){
     else{
       if(!u.hasMoved) UI.move = reachable(u);
       if(!u.hasAttacked && !u.hasMoved) UI.atk = attackTargets(u);
+      if(u.kind === 'ship'){
+        if(!u.cargo && shipDocked(u)){
+          for(const c of S.cells.values()){
+            if(!c.unit) continue;
+            const v = S.units.get(c.unit);
+            if(v && v.owner === cur.id && canEmbark(u, v)) UI.load.add(hexKey(c.q, c.r));
+          }
+        }
+      } else {
+        for(const c of S.cells.values()){
+          if(!c.unit) continue;
+          const v = S.units.get(c.unit);
+          if(v && v.kind === 'ship' && v.owner === cur.id && canEmbark(v, u)) UI.load.add(hexKey(v.q, v.r));
+        }
+      }
     }
   }
   if(UI.card !== null){
@@ -3869,6 +4085,10 @@ function computeTargets(){
         if(c.unit || hqOwnerAt(c.q, c.r)) continue;
         if(kind === 'ship'){
           if(shipPortOk(cur, c) && !nearEnemyHQ(c, cur.id)) UI.deploy.add(hexKey(c.q, c.r));   // 舰船只能下在港口水域
+        } else if(kind === 'air' || kind === 'para'){
+          if(c.owner === cur.id && !isSnow(c) && ring.has(hexKey(c.q, c.r)) && !cityAt(c.q, c.r)){
+            UI.deploy.add(hexKey(c.q, c.r));                                          // 空军/空降兵可部署在己方城市周围一圈的己方领地（含山地与海域）
+          }
         } else if(c.owner === cur.id && !isWater(c) && !isMountain(c) && ring.has(hexKey(c.q, c.r)) && !cityAt(c.q, c.r)){
           UI.deploy.add(hexKey(c.q, c.r));                                            // 陆地单位只能落在己方城市周围一圈
         }
@@ -3892,7 +4112,7 @@ function computeTargets(){
 }
 function clearSel(){
   UI.sel = null; UI.card = null;
-  UI.move = new Set(); UI.atk = new Set(); UI.deploy = new Set(); UI.order = new Set();
+  UI.move = new Set(); UI.atk = new Set(); UI.deploy = new Set(); UI.order = new Set(); UI.load = new Set(); UI.unload = new Set();
 }
 
 /* ---------------------- 提示 ---------------------- */
@@ -3936,6 +4156,7 @@ function destroyUnit(u, killerId, silent){
   const cell = S.cells.get(hexKey(u.q, u.r));
   if(cell && cell.unit === u.uid) cell.unit = null;
   S.units.delete(u.uid);
+  if(u.cargo){ const lost = u.cargo; const owc = S.players[lost.owner]; if(owc && CARD_MAP.has(lost.cardId)) owc.discard.push(lost.cardId); u.cargo = null; }
   const owner = S.players[u.owner];
   if(owner && CARD_MAP.has(u.cardId)) owner.discard.push(u.cardId);
   if(!silent) logMsg('✖ ' + (owner ? owner.name + ' 的 ' : '') + u.name + ' 被摧毁');
@@ -3981,7 +4202,7 @@ function unitsInScope(p, scope){
 }
 function damageUnit(u, n, srcName, byPlayer){
   const d = Math.max(0, n - (u.armor || 0));
-  u.hp -= d;
+  damageShip(u, d);
   logMsg('「' + srcName + '」对 ' + u.name + ' 造成 ' + d + ' 点伤害');
   if(u.hp <= 0) destroyUnit(u, byPlayer ? byPlayer.id : null);
   return d;
@@ -4046,6 +4267,7 @@ function runEffect(p, e, ctx){
         if(e.atk) target.atk += e.atk;
         if(e.hp){ target.hp += e.hp; target.hpMax += e.hp; }
         logMsg('「' + name + '」使 ' + target.name + ' 获得 +' + (e.atk || 0) + '/+' + (e.hp || 0));
+        if(e.doom){ target.doom = true; logMsg('「' + name + '」：' + target.name + ' 将在回合结束时被消灭'); }
       }
       break;
     }
@@ -4209,7 +4431,9 @@ function doDeploy(p, idx, c){
     if(!shipPortOk(p, c)){ toast('舰船只能部署在己方总部或城市相邻的海域', true); return; }
     if(nearEnemyHQ(c, p.id)){ toast('不能贴着敌方总部下水', true); return; }
   } else {
-    if(c.owner !== p.id || isMountain(c) || isWater(c)){ toast('只能部署在己方陆地空地（山脉与水域不可部署）', true); return; }
+    if(kind === 'air' || kind === 'para'){
+      if(c.owner !== p.id || isSnow(c)){ toast((kind === 'air' ? '空军' : '空降兵') + '只能部署在己方领地（含山地与海域，雪山不可部署）', true); return; }
+    } else if(c.owner !== p.id || isMountain(c) || isWater(c)){ toast('只能部署在己方陆地空地（山脉与水域不可部署）', true); return; }
     if(cityAt(c.q, c.r)){ toast('城市格不能部署单位', true); return; }
     if(!cityRing(p.id).has(hexKey(c.q, c.r))){ toast('只能部署在己方城市（含总部）周围一圈', true); return; }
   }
@@ -4237,6 +4461,7 @@ function doMove(u, c){
   const from = S.cells.get(hexKey(u.q, u.r));
   if(from && from.unit === u.uid) from.unit = null;
   u.q = c.q; u.r = c.r;
+  if(u.cargo){ u.cargo.q = c.q; u.cargo.r = c.r; }
   c.unit = u.uid;
   let cap = '';
   if(isWater(c)){
@@ -4281,8 +4506,8 @@ function doAttack(u, c){
     }
     p.kredits -= need;
     u.hasAttacked = true;
-    hq.hp -= u.atk;
-    logMsg(p.name + ' 的 ' + u.name + ' 攻击 ' + hq.name + ' 总部，造成 ' + u.atk + ' 点伤害（剩 ' + Math.max(0, hq.hp) + '）');
+    hq.hp -= comboAtk(u);
+    logMsg(p.name + ' 的 ' + u.name + ' 攻击 ' + hq.name + ' 总部，造成 ' + comboAtk(u) + ' 点伤害（剩 ' + Math.max(0, hq.hp) + '）');
     if(hq.hp <= 0){ eliminate(hq, p.id, '总部被摧毁'); return; }
     UI.sel = S.units.has(u.uid) ? u.uid : null;
     computeTargets(); renderAll(); maybeAutoEnd();
@@ -4292,12 +4517,12 @@ function doAttack(u, c){
   p.kredits -= need;
   u.hasAttacked = true;
   const ranged = rangeOf(u) > 1;
-  const dmg = Math.max(0, u.atk - (target.armor || 0));
+  const dmg = Math.max(0, comboAtk(u) - (target.armor || 0));
 
   // 伏击：被近战攻击时先手反击
   if(!ranged && target.ambush && !target.silenced && !target.hasAttacked){
     const first = Math.max(0, target.atk - (u.armor || 0));
-    u.hp -= first;
+    damageShip(u, first);
     logMsg('伏击：' + target.name + ' 先手反击 ' + u.name + '，造成 ' + first + ' 点伤害');
     if(u.hp <= 0){
       destroyUnit(u, target.owner);
@@ -4308,8 +4533,8 @@ function doAttack(u, c){
   }
 
   const back = ranged ? 0 : Math.max(0, target.atk - (u.armor || 0));
-  target.hp -= dmg;
-  u.hp -= back;
+  damageShip(target, dmg);
+  damageShip(u, back);
   logMsg(p.name + ' 的 ' + u.name + '（' + rngLabel(u) + '）攻击 ' + S.players[target.owner].name + ' 的 ' + target.name
     + '：造成 ' + dmg + (ranged ? '，不受反击' : '，承受 ' + back));
   if(target.hp <= 0) destroyUnit(target, p.id);
@@ -4474,12 +4699,17 @@ function _endTurn(){
   if(overlayOpen()) return;
   const p = S.players[S.turnIndex];
   S.pending = null;
-  // 动员：己方回合结束时 +1/+1
+  // 动员：己方回合结束时 +1/+1；玉碎（doom）：己方回合结束时被消灭
   if(p && p.alive){
-    for(const u of S.units.values()){
-      if(u.owner === p.id && u.mobil && !u.silenced){
+    for(const u of [...S.units.values()]){
+      if(u.owner !== p.id || !S.units.has(u.uid)) continue;
+      if(u.mobil && !u.silenced){
         u.atk += 1; u.hp += 1; u.hpMax += 1;
         logMsg('动员：' + u.name + ' 获得 +1/+1');
+      }
+      if(u.doom){
+        logMsg('玉碎：' + u.name + ' 在回合结束时被消灭');
+        destroyUnit(u, null);
       }
     }
   }
@@ -4534,6 +4764,11 @@ function _onCellClick(key){
     const u = S.units.get(UI.sel);
     if(u && UI.move.has(key)){ doMove(u, c); return; }
     if(u && UI.atk.has(key)){ doAttack(u, c); return; }
+    if(u && UI.load.has(key)){
+      const t = c.unit ? S.units.get(c.unit) : null;
+      if(t && t.kind === 'ship'){ doLoad(t, u); return; }
+      if(t){ doLoad(u, t); return; }
+    }
     if(c.unit){
       const t = S.units.get(c.unit);
       if(t && t.owner === cur.id){
@@ -4911,6 +5146,7 @@ function saveData(){
   const data = {
     v:5,
     world:!!S.world,
+    mapKey:S.mapKey || 'world2',
     era:S.era || 'standard',
     radius:S.radius,
     deckSize:S.deckSize,
@@ -5033,6 +5269,7 @@ function loadGame(data, silent){
   }
   S = {
     world:!!data.world,
+    mapKey:data.mapKey || 'world2',
     era:data.era || 'standard',
     radius:data.radius || 9,
     deckSize:data.deckSize || 60,
@@ -5318,7 +5555,7 @@ function lanStartHost(){
       seats.push({ account:null, deck:null, fac:gf, city:(setup.world ? (gs.city || null) : null) });
     }
     newGame({
-      count:count, hp:setup.hp, radius:setup.side - 1, world:!!setup.world, deckSize:setup.deck, seats:seats, era:setup.era
+      count:count, hp:setup.hp, radius:setup.side - 1, world:!!setup.world, mapKey:setup.mapKey, deckSize:setup.deck, seats:seats, era:setup.era
     });
     S.order = Array.from({ length:count }, (_, i) => i);
     S.turnIndex = 0;
@@ -5586,7 +5823,7 @@ async function startGameFlow(){
 }
 
 /* ---------------------- 开局设置 ---------------------- */
-const setup = { count:2, hp:20, deck:60, side:15, world:false, era:'standard', seats:[{account:null,deck:null,fac:'de',city:null},{account:null,deck:null,fac:'uk',city:null}] };
+const setup = { count:2, hp:20, deck:60, side:15, world:false, mapKey:'world2', era:'standard', seats:[{account:null,deck:null,fac:'de',city:null},{account:null,deck:null,fac:'uk',city:null}] };
 
 function renderSetup(){
   let h = '';
@@ -5608,11 +5845,14 @@ function renderSetup(){
 
   h = '';
   h += '<button data-mode="0" class="' + (!setup.world ? 'on' : '') + '">标准六边形</button>';
-  h += '<button data-mode="1" class="' + (setup.world ? 'on' : '') + '">World 世界地图</button>';
+  h += '<button data-mode="1" class="' + (setup.world && setup.mapKey === 'world1' ? 'on' : '') + '">World1 世界地图</button>';
+  h += '<button data-mode="2" class="' + (setup.world && setup.mapKey === 'world2' ? 'on' : '') + '">World2 世界地图</button>';
   $('#seg-mode').innerHTML = h;
-  $('#mode-hint').textContent = setup.world
-    ? 'World 模式：111×62 格的世界地图，用真实海岸线数据复刻地球（含南极洲），并区分山脉、雪山、河流、沙漠、丛林、苔原；每人牌堆固定 160 张，抽空不扣血，弃牌堆自动洗回。每个席位可在下方自选大本营城市（即国家），不选则按阵营自动落位。'
-    : '标准模式：正六边形地图，按人数随机生成山脉与水域。';
+  $('#mode-hint').textContent = !setup.world
+    ? '标准模式：正六边形地图，按人数随机生成山脉与水域。'
+    : setup.mapKey === 'world1'
+      ? 'World1：111×62 格真实海岸线，格林尼治经线居中（大西洋在地图中部，太平洋在两侧接缝处），含南极洲与山脉、雪山、河流、沙漠、丛林、苔原。每人牌堆固定 160 张，抽空不扣血，弃牌堆自动洗回；每个席位可在下方自选大本营城市（即国家），不选则按阵营自动落位。'
+      : 'World2：与 World1 同一份海岸线，但以白令海峡为横向中心（太平洋整体居中），太平洋上散布夏威夷、阿留申、中途岛、关岛、斐济、塔希提等岛屿；其余规则同 World1。';
 
   h = '';
   for(const k of ['quick', 'standard', 'epic']){
@@ -5691,7 +5931,7 @@ function renderSetup(){
     b.onclick = () => { if(setup.world) return; setup.side = parseInt(b.dataset.size || b.dataset.side, 10); renderSetup(); };
   });
   $('#seg-mode').querySelectorAll('button').forEach(b => {
-    b.onclick = () => { setup.world = b.dataset.mode === '1'; renderSetup(); };
+    b.onclick = () => { setup.world = b.dataset.mode !== '0'; setup.mapKey = b.dataset.mode === '1' ? 'world1' : 'world2'; renderSetup(); };
   });
   $('#seg-era').querySelectorAll('button').forEach(b => {
     b.onclick = () => { setup.era = b.dataset.era; renderSetup(); };
@@ -5732,10 +5972,10 @@ function openRules(){
   ov.innerHTML = '<div class="modal modal-wide"><h3>规 则 说 明</h3><div class="rules">'
     + '<h4>一、开局</h4><ul>'
     + '<li>2–6 人同屏对战，可选择总部血量、牌堆张数（50–60）与地图边长（每边 6 / 10 / 15 / 18 格）。</li>'
-    + '<li>地图由正六边形铺成。各人总部<b>随机落位</b>，任意两个总部间距不小于 5 格；总部及其周围 6 格为初始领地，其余为无主地带。</li>'
+    + '<li>地图由正六边形铺成。各人总部<b>随机落位</b>，任意两个总部间距不小于 5 格；总部及其周围 6 格为初始领地（含周围的山地与海域），其余为无主地带。</li>'
     + '<li>地图按人数与规模生成<b>山脉</b>：2 人一条山脊；3–4 人一条主脊加 1–2 条分岔；5–6 人两条。山脊蜿蜒横贯全图，中段留出 1–2 格<b>山口</b>供地面部队通行，山体约 5% 为<b>雪山</b>。各人总部通常分处山脊两侧。</li>'
     + '<li>同时生成 1–3 片<b>水域</b>，分为<b>河流</b>（浅水）与<b>湖泊</b>（深水）。</li>'
-    + '<li><b>山脉</b>不可占领、不可部署，只有<b>空军</b>可以停留；<b>湖泊</b>只有<b>舰船</b>与<b>空军</b>可以停留；<b>河流</b>是浅水，步兵与炮兵可直接涉水通过；<b>雪山</b>任何单位都不能进入或飞越。</li>'
+    + '<li><b>山脉</b>只有<b>空军</b>与<b>空降兵</b>可以停留（己方领地内的山地可部署）；<b>湖泊/海洋</b>只有<b>舰船</b>、<b>空军</b>与<b>空降兵</b>可以停留；<b>河流</b>是浅水，步兵与炮兵可直接涉水通过；<b>雪山</b>任何单位都不能进入或飞越。</li>'
     + '<li>开局掷 D6 决定行动先后，同点补掷一次。</li>'
     + '</ul>'
     + '<h4>二、账号与卡池</h4><ul>'
@@ -5753,22 +5993,22 @@ function openRules(){
     + '<li>指挥点不足会提示并拒绝操作；指挥点归零或点「结束回合」后轮到下一位。</li>'
     + '</ul>'
     + '<h4>四、移动与战斗</h4><ul>'
-    + '<li><b>步兵、炮兵</b>一步一格，不能踏入山脉与湖泊，可涉过河流浅水；<b>空军</b>一步 1–2 格，山脉与水面都能越过并停留；<b>舰船</b>在海上一次最多航行 5 格（沿水面逐格推进，不能上陆，不能穿过敌方单位与敌方总部）。移动消耗「行动」花费，<b>移动过的单位本回合不能再攻击</b>。</li>'
+    + '<li><b>步兵、炮兵</b>一步一格，不能踏入山脉与湖泊，可涉过河流浅水；<b>空军</b>一步 1–2 格，山脉与水面都能越过并停留；<b>空降兵</b>一步一格，可在山地、河流、湖泊与海洋上移动并停留（雪山除外）；<b>舰船</b>在海上一次最多航行 5 格（沿水面逐格推进，不能上陆，不能穿过敌方单位与敌方总部）。舰船可搭载 1 个单位：靠岸（与陆地相邻）时，选中舰船后点击相邻己方单位即可装载；搭载后共同攻击（舰船攻击力 + 搭载单位攻击力），受到的伤害先由搭载单位承担，搭载单位被毁后才伤及舰船；选中舰船按 <b>E</b> 让搭载单位脱离（飞机可在相邻水面或山脉上空脱离）。移动消耗「行动」花费，<b>移动过的单位本回合不能再攻击</b>。</li>'
     + '<li>射程：<b>步兵 1 格、舰船 1 格、空军 2 格、炮兵 4 格</b>，攻击同样消耗「行动」花费。</li>'
     + '<li>步兵与舰船互攻时双方按攻击力同时造成伤害（重甲减免）；空军与炮兵攻击<b>不受反击</b>；攻击总部不还手。</li>'
     + '<li>前进格若有敌方单位须先消灭，有友方单位须先移开；总部格不可进入。</li>'
     + '<li>点击己方单位可查看攻击、防御、射程与技能；鼠标停在敌方单位上可查看其技能。</li>'
     + '<li>视野操作：按住鼠标左键拖动平移，滚轮或双指缩放，右下角 +/− 与 ◎（回到自己总部）。</li>'
-    + '<li><b>World 世界地图</b>：开局界面把「地图模式」切到 World，即得到 111 列 × 62 行、约 6900 格（含南极洲）的六边形世界图，按真实经纬度铺出各大洲与海洋，并区分山脉、雪山、河流、沙漠、丛林、苔原；大本营落在各阵营的二战名城（柏林、伦敦、北平、南京、东京、华盛顿…）。<b>国家可自由选择</b>：每个席位都能在开局界面单独指定大本营城市（共 20 座二战名城，德/英/中共/中央/日/美及莫斯科、布宜诺斯艾利斯等中立城市），同一座城不可重复，不指定则按阵营自动落位。牌堆固定 160 张，抽空时自动把弃牌堆洗回，弃牌堆也空了就重新备牌，不扣血也不会崩盘。</li>'
+    + '<li><b>World 世界地图</b>：开局界面把「地图模式」切到 World，即得到 111 列 × 62 行、约 6900 格（含南极洲）的六边形世界图，按真实经纬度铺出各大洲与海洋，并区分山脉、雪山、河流、沙漠、丛林、苔原。地图以<b>白令海峡</b>为横向中心（太平洋完整居中），太平洋上散布夏威夷、阿留申、中途岛、关岛、斐济、塔希提等岛屿；大本营落在各阵营的二战名城（柏林、伦敦、北平、南京、东京、华盛顿…）。<b>国家可自由选择</b>：每个席位都能在开局界面单独指定大本营城市（共 20 座二战名城，德/英/中共/中央/日/美及莫斯科、布宜诺斯艾利斯等中立城市），同一座城不可重复，不指定则按阵营自动落位。牌堆固定 160 张，抽空时自动把弃牌堆洗回，弃牌堆也空了就重新备牌，不扣血也不会崩盘。</li>'
     + '<li><b>守护</b>：射程内有敌方守护单位时只能先攻击它；总部相邻格有敌方守护单位时无法直接攻击总部。</li>'
     + '<li><b>舰船</b>只能部署在<b>己方总部或城市相邻的空海域</b>（内陆阵营没有任何港口时，改在己方沿海领地相邻海域下水），且不能贴着敌方总部下水。</li>'
     + '<li><b>城市</b>：每名玩家开局的总部就是第一座城市，名称取自该阵营的二战名城（德「柏林」、英「伦敦」、中共「延安」、中央「重庆」、日「东京」、美「华盛顿」）。城市上方半格有深褐色悬浮球，显示城市名与剩余血量，文字用所属玩家的阵营颜色。</li>'
-    + '<li><b>部署范围</b>：陆地单位只能部署在己方城市（含总部）周围一圈的己方空地；舰船只能部署在总部或城市相邻的海域。</li>'
+    + '<li><b>部署范围</b>：步兵/炮兵只能部署在己方城市（含总部）周围一圈的己方陆地空地；空军与空降兵可部署在己方城市周围一圈的己方领地（含山地与海域上空，雪山除外）；舰船只能部署在总部或城市相邻的海域。</li>'
       + '<li><b>时代</b>：开局可选<b>快速</b>（移动距离 ×2、总部血量 ÷2）、<b>标准</b>（原样）、<b>史诗</b>（移动距离 ÷2、总部血量 ×2）。移动距离按格数取整，最少仍是 1 格；总部血量取设置值再乘系数。</li>'
     + '<li><b>占领城市</b>：敌方单位移动进入城市格即完成占领，悬浮球文字变为占领者名字、颜色变为占领者阵营色，城市血量保持不变。城市全部丢失不会出局，仍以总部被摧毁判定阵亡。</li>'
     + '</ul>'
     + '<h4>五、卡牌与关键词</h4><ul>'
-    + '<li>六阵营共 456 张：基础 308 张（德国 53、日本/美国/英国/中央/中共各 51）+ 扩展 148 张（每阵营 18 + 海战 40）。扩展卡不进入初始卡池，只能通过抽奖获得，抽到后可用于自定义卡组。卡面文字即实际效果。</li>'
+    + '<li>六阵营共 462 张：基础 314 张（德国 54、日本/美国/英国/中央/中共各 52）+ 扩展 148 张（每阵营 18 + 海战 40）。扩展卡不进入初始卡池，只能通过抽奖获得，抽到后可用于自定义卡组。卡面文字即实际效果。</li>'
     + '<li><b>指令</b>：打出即结算，随后进弃牌堆；需要选目标的指令会进入「请选择目标」状态，点地图上的合法目标结算。</li>'
     + '<li><b>部署</b>：单位进场时立即结算一次（如「部署：对一个单位造成 2 点伤害」）。</li>'
     + '<li><b>亡计</b>：该单位被消灭时结算（如「亡计：对敌方总部造成 3 点伤害」）。</li>'
@@ -5778,14 +6018,14 @@ function openRules(){
     + '<li><b>烟幕</b>：该单位行动前不能被攻击，行动后解除（指令不受烟幕限制，可直接指定）；炮兵多为远程（射程 4 格）加烟幕。</li>'
     + '<li><b>伏击</b>：被近战攻击时先手反击；若反击打死攻击者，自身不受伤害。</li>'
     + '<li><b>动员</b>：己方回合结束时该单位 +1/+1。</li>'
-    + '<li><b>开拓者</b>（部署 1、行动 0、0 攻 8 防、步兵）：每个卡组固定 3 张。选中后点「建立城市」即可在它所在格建城，条件是与所有已有城市格距 ≥5、且周围一圈没有敌方领土；新城市血量 = 总部血量的一半，并自动取名（如「汉堡」「曼彻斯特」）。建城后开拓者并入城市。</li>'
+    + '<li><b>开拓者</b>（部署 1、行动 0、0 攻 8 防、步兵）：每个卡组固定 3 张（World 地图 8 张）。选中后点「建立城市」即可在它所在格建城，条件是与所有已有城市格距 ≥5、且周围一圈没有敌方领土；新城市血量 = 总部血量的一半，并自动取名（如「汉堡」「曼彻斯特」），城市及其周围 6 格并入己方领地。建城后开拓者并入城市。World 地图中：总部周围一圈没有陆地领土（如东京）时，8 张开拓者全部换为<b>开拓空降兵</b>（空降兵：攻防、行动、部署费用与开拓者相同，可在山地、河流、湖泊与海洋上移动和停留，同样可以建立城市）；总部为悉尼、雅加达时为 4 张开拓者 + 4 张开拓空降兵；任何总部都保证前 5 回合内抽到 1 张开拓者（普通或空降兵）。标准六边形地图为 3 张普通开拓者，不受此影响。</li>'
     + '<li>例：「万岁冲锋」—消灭所有攻击力不大于 4 的单位，然后结束你的回合。</li>'
     + '</ul>'
     + '<h4>六、胜负</h4><ul>'
     + '<li>总部血量归零即阵亡，其全部领地归造成最后一击的玩家，其余玩家转为观战。</li>'
     + '<li>仅剩一名存活玩家时获胜，播放胜利动画后返回主界面。</li>'
     + '<li>菜单中可存档（.save 文件）、读档续局、向指定玩家投降（领地与卡牌移交对方）。</li>'
-    + '<li>快捷键：1~9 选中对应编号的手牌，0 结束回合，Esc 取消选择。</li>'
+    + '<li>快捷键：1~9 选中对应编号的手牌，0 结束回合，E 让选中舰船的搭载单位脱离，Esc 取消选择。</li>'
     + '<li>自动存档：对局中会持续记录进度，刷新、关掉标签页或断电重开后重新打开本页，会直接回到原战场（同一标签页内刷新自动进入；新开标签页可在主菜单点「继续上局」）。</li>'
     + '</ul>'
     + '</div><div class="row-btns"><button class="btn btn-primary" id="rules-ok">知道了</button></div></div>';
@@ -5830,7 +6070,7 @@ function init(){
   $('#btn-start').onclick = () => {
     if(LAN.active){ toast('内网对局请等待房主开局，或先关闭内网房间', true); return; }
     newGame({
-      count:setup.count, hp:setup.hp, radius:setup.side - 1, world:!!setup.world, era:setup.era,
+      count:setup.count, hp:setup.hp, radius:setup.side - 1, world:!!setup.world, mapKey:setup.mapKey, era:setup.era,
       deckSize:setup.deck, seats:setup.seats.map(s => ({ account:s.account, deck:s.deck, fac:s.fac, city:(setup.world ? (s.city || null) : null) }))
     });
     startGameFlow();
@@ -5960,6 +6200,13 @@ function init(){
       if(!S || S.over || overlayOpen()) return;
       e.preventDefault();
       endTurn();
+      return;
+    }
+    if((e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.metaKey && !e.altKey){
+      const te = ((document.activeElement && document.activeElement.tagName) || '').toUpperCase();
+      if(te === 'INPUT' || te === 'TEXTAREA' || te === 'SELECT') return;
+      if(!S || S.over || overlayOpen()) return;
+      if(tryUnloadSelected()){ e.preventDefault(); }
       return;
     }
     if(e.key === 'Escape'){
