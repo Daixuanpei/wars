@@ -566,10 +566,12 @@ function shuffle(a){
   return b;
 }
 function hexDist(a, b){
+  if(S && S.normal) return Math.abs(a.q - b.q) + Math.abs(a.r - b.r);   // 普通模式：正方形网格用曼哈顿距离
   const dq = a.q - b.q, dr = a.r - b.r;
   return (Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr)) / 2;
 }
 function hexPixel(q, r){
+  if(S && S.normal) return { x: q * NORMAL_SQ, y: r * NORMAL_SQ };      // 普通模式：正方形网格
   return { x: SZ * Math.sqrt(3) * (q + r / 2), y: SZ * 1.5 * r };
 }
 function hexPoints(cx, cy, rad){
@@ -579,6 +581,15 @@ function hexPoints(cx, cy, rad){
     pts.push((cx + rad * Math.cos(a)).toFixed(2) + ',' + (cy + rad * Math.sin(a)).toFixed(2));
   }
   return pts.join(' ');
+}
+const NORMAL_SQ = SZ * 1.5;   // 普通模式正方形单元格边长
+function cellDirs(){ return (S && S.normal) ? [[1,0],[-1,0],[0,1],[0,-1]] : DIRS; }
+function cellShape(cx, cy, rad, attrs){
+  if(S && S.normal){
+    const half = rad;
+    return '<rect x="' + (cx - half) + '" y="' + (cy - half) + '" width="' + (2 * half) + '" height="' + (2 * half) + '" ' + attrs + '/>';
+  }
+  return '<polygon points="' + hexPoints(cx, cy, rad) + '" ' + attrs + '/>';
 }
 function rgba(hex, a){
   const n = parseInt(hex.slice(1), 16);
@@ -595,7 +606,7 @@ const CAM = { x:0, y:0, z:0.9 };
 const CAM_MIN = 0.35, CAM_MAX = 2.2;
 
 function boardHalf(){
-  if(S && S.extent) return { w: S.extent.w / 2 + SZ * 1.2, h: S.extent.h / 2 + SZ * 1.2 };
+  if(S && S.extent) return { w: S.extent.w / 2 + SZ * (S.normal ? 4.0 : 1.2), h: S.extent.h / 2 + SZ * (S.normal ? 2.1 : 1.2) };
   const R = (S && S.radius) || 9;
   return { w: Math.sqrt(3) * SZ * R + SZ * 1.25, h: 1.5 * SZ * R + SZ * 1.25 };
 }
@@ -611,7 +622,7 @@ function minZoom(){
   const pw = (bw && bw.clientWidth) || 900;
   const ph = (bw && bw.clientHeight) || 520;
   /* 世界地图格子多，缩到最小也要能看全图 */
-  if(S && S.world) return Math.max(0.08, Math.min(2.0, Math.min(pw / (2 * b.w), ph / (2 * b.h))));
+  if(S && (S.world || S.normal)) return Math.max(0.08, Math.min(2.0, Math.min(pw / (2 * b.w), ph / (2 * b.h))));
   return Math.max(0.3, Math.min(2.0, Math.min(pw / (2 * b.w), ph / (2 * b.h))));
 }
 /* 最大放大倍数：世界地图格数多，允许一直放大到单格占满视野 */
@@ -626,6 +637,7 @@ function worldZoom(){
 }
 /* 回合开始的镜头：直接拉到本回合玩家的大本营 */
 function turnZoom(){
+  if(S && S.normal) return minZoom();
   if(!(S && S.world)) return Math.min(1.9, Math.max(minZoom(), 1.35));
   return Math.max(minZoom(), Math.min(maxZoom(), minZoom() * 6));
 }
@@ -652,7 +664,7 @@ function resetCam(){
   camAnim++;
   const bw = document.getElementById('board-wrap');
   const pw = (bw && bw.clientWidth) || 900;
-  const zOf = () => (S && S.world) ? worldZoom() : Math.max(0.55, Math.min(1.0, pw / (18 * Math.sqrt(3) * SZ)));
+  const zOf = () => (S && (S.world || S.normal)) ? worldZoom() : Math.max(0.55, Math.min(1.0, pw / (18 * Math.sqrt(3) * SZ)));
   /* World 地图：默认铺满整张世界图，滚轮可放大细看 */
   CAM.z = zOf();
   const me = S && S.players[0];
@@ -809,7 +821,7 @@ function assignPlayerColors(players){
 /* ---------------------- 卡库 ----------------------
    cost = 部署花费（打出所需指挥点）
    op   = 行动花费（每次移动 / 攻击所需指挥点，单位专属）
-   rng  = 'melee' 近战（射程 1） | 'ranged' 远程（炮兵射程 4；空军射程 2；舰船射程 1）
+   rng  = 'melee' 近战 | 'ranged' 远程
    -------------------------------------------------- */
 const CARDS = [
   /* ===== 德国（Kards 主国，52 张） ===== */
@@ -827,16 +839,16 @@ const CARDS = [
   {id:'de_pz38',    fac:'de', name:'38(t) 坦克',    type:'unit', cost:3, op:1, atk:3, hp:3, rng:'melee',  text:'轻装快车，适合推进。'},
   {id:'de_pz3',     fac:'de', name:'三号坦克',      type:'unit', cost:3, op:1, atk:3, hp:3, rng:'melee',  text:'装甲突击的主力。'},
   {id:'de_stug',    fac:'de', name:'三号突击炮',    type:'unit', cost:3, op:1, atk:3, hp:3, rng:'melee',  deploy:{k:'dmg', t:'any', n:2}, text:'部署：对一个单位造成 2 点伤害。'},
-  {id:'de_marder',  fac:'de', name:'黄鼠狼',        type:'unit', cost:3, op:2, atk:3, hp:2, rng:'ranged', text:'远程：射程 4 格，可打击范围内任意目标，不受反击。'},
-  {id:'de_flak88',  fac:'de', name:'88 毫米高炮',   type:'unit', cost:3, op:2, atk:3, hp:3, rng:'ranged', text:'远程（射程 4 格）。既能防空也能平射。'},
+  {id:'de_marder',  fac:'de', name:'黄鼠狼',        type:'unit', cost:3, op:2, atk:3, hp:2, rng:'ranged', text:'远程，可打击范围内任意目标，不受反击。'},
+  {id:'de_flak88',  fac:'de', name:'88 毫米高炮',   type:'unit', cost:3, op:2, atk:3, hp:3, rng:'ranged', text:'远程。既能防空也能平射。'},
   {id:'de_stuka', air:true,   fac:'de', name:'斯图卡',        type:'unit', cost:3, op:1, atk:4, hp:1, rng:'melee',  flash:true, text:'闪击。高攻脆皮，先手打击。'},
   {id:'de_bf109', air:true,   fac:'de', name:'Bf 109',        type:'unit', cost:3, op:1, atk:3, hp:2, rng:'melee',  flash:true, text:'闪击。争夺制空权的战斗机。'},
-  {id:'de_wespe',   fac:'de', name:'黄蜂',          type:'unit', cost:3, op:2, atk:2, hp:3, rng:'ranged', smoke:true, text:'远程（射程 4 格）。烟幕：行动前不能被攻击。'},
+  {id:'de_wespe',   fac:'de', name:'黄蜂',          type:'unit', cost:3, op:2, atk:2, hp:3, rng:'ranged', smoke:true, text:'远程。烟幕：行动前不能被攻击。'},
   {id:'de_pz4',     fac:'de', name:'四号坦克',      type:'unit', cost:4, op:1, atk:4, hp:4, rng:'melee',  armor:1, text:'重甲 1：受到的伤害 -1。'},
   {id:'de_hetzer',  fac:'de', name:'追猎者',        type:'unit', cost:4, op:1, atk:4, hp:3, rng:'melee',  armor:1, text:'重甲 1。低矮车身的歼击车。'},
   {id:'de_wirbel',  fac:'de', name:'旋风防空车',    type:'unit', cost:4, op:1, atk:3, hp:4, rng:'melee',  text:'四联装高炮，扫射步兵。'},
-  {id:'de_hummel',  fac:'de', name:'野蜂',          type:'unit', cost:4, op:2, atk:4, hp:3, rng:'ranged', text:'远程（射程 4 格）。重炮压制。'},
-  {id:'de_nebel',   fac:'de', name:'喷烟者',        type:'unit', cost:4, op:2, atk:3, hp:3, rng:'ranged', deploy:{k:'dmgAll', scope:'enemy', n:1}, text:'远程（射程 4 格）。部署：对所有敌方单位造成 1 点伤害。'},
+  {id:'de_hummel',  fac:'de', name:'野蜂',          type:'unit', cost:4, op:2, atk:4, hp:3, rng:'ranged', text:'远程。重炮压制。'},
+  {id:'de_nebel',   fac:'de', name:'喷烟者',        type:'unit', cost:4, op:2, atk:3, hp:3, rng:'ranged', deploy:{k:'dmgAll', scope:'enemy', n:1}, text:'远程。部署：对所有敌方单位造成 1 点伤害。'},
   {id:'de_ju88', air:true,    fac:'de', name:'容克 Ju 88',    type:'unit', cost:4, op:1, atk:4, hp:3, rng:'melee',  text:'多用途轰炸机。'},
   {id:'de_fw190', air:true,   fac:'de', name:'Fw 190',        type:'unit', cost:4, op:1, atk:4, hp:3, rng:'melee',  text:'重型战斗机，火力凶悍。'},
   {id:'de_sturm',   fac:'de', name:'突击队',        type:'unit', cost:4, op:1, atk:4, hp:3, rng:'melee',  deploy:{k:'dmg', t:'any', n:1}, text:'部署：对一个单位造成 1 点伤害。'},
@@ -871,17 +883,17 @@ const CARDS = [
   {id:'jp_inf',     fac:'jp', name:'步兵小队',      type:'unit', cost:1, op:1, atk:1, hp:2, rng:'melee',  text:'廉价的步兵分队。'},
   {id:'jp_snk',     fac:'jp', name:'九二式装甲车',  type:'unit', cost:1, op:1, atk:1, hp:1, rng:'melee',  flash:true, text:'闪击。'},
   {id:'jp_cav',     fac:'jp', name:'骑兵中队',      type:'unit', cost:2, op:1, atk:3, hp:1, rng:'melee',  flash:true, text:'闪击。高攻脆皮。'},
-  {id:'jp_gun',     fac:'jp', name:'掷弹筒',        type:'unit', cost:2, op:2, atk:2, hp:2, rng:'ranged', smoke:true, text:'远程（射程 4 格）。烟幕：行动前不能被攻击。'},
+  {id:'jp_gun',     fac:'jp', name:'掷弹筒',        type:'unit', cost:2, op:2, atk:2, hp:2, rng:'ranged', smoke:true, text:'远程。烟幕：行动前不能被攻击。'},
   {id:'jp_95',      fac:'jp', name:'九五式轻战车',  type:'unit', cost:2, op:1, atk:2, hp:2, rng:'melee',  text:'轻装甲，机动性好。'},
   {id:'jp_marines', fac:'jp', name:'海军陆战队',    type:'unit', cost:3, op:1, atk:3, hp:3, rng:'melee',  text:'训练有素的登陆部队。'},
-  {id:'jp_arty',    fac:'jp', name:'九二式步兵炮',  type:'unit', cost:3, op:2, atk:2, hp:3, rng:'ranged', smoke:true, text:'远程（射程 4 格）。烟幕：行动前不能被攻击。'},
+  {id:'jp_arty',    fac:'jp', name:'九二式步兵炮',  type:'unit', cost:3, op:2, atk:2, hp:3, rng:'ranged', smoke:true, text:'远程。烟幕：行动前不能被攻击。'},
   {id:'jp_zero', air:true,    fac:'jp', name:'零式战斗机',    type:'unit', cost:3, op:1, atk:3, hp:3, rng:'melee',  flash:true, text:'闪击。轻快的格斗战机。'},
   {id:'jp_mg',      fac:'jp', name:'九二式重机枪',  type:'unit', cost:3, op:1, atk:2, hp:4, rng:'melee',  guard:true, text:'守护。'},
   {id:'jp_raider',  fac:'jp', name:'挺进队',        type:'unit', cost:3, op:1, atk:3, hp:2, rng:'melee',  flash:true, deploy:{k:'dmg', t:'any', n:1}, text:'闪击。部署：对一个单位造成 1 点伤害。'},
   {id:'jp_97',      fac:'jp', name:'九七式中战车',  type:'unit', cost:4, op:1, atk:4, hp:4, rng:'melee',  armor:1, text:'重甲 1。'},
   {id:'jp_chi',     fac:'jp', name:'九七式改',      type:'unit', cost:4, op:1, atk:4, hp:3, rng:'melee',  flash:true, text:'闪击。'},
   {id:'jp_kami', air:true,    fac:'jp', name:'神风特攻队',    type:'unit', cost:4, op:1, atk:4, hp:1, rng:'melee',  death:{k:'hq', n:3}, text:'亡计：被消灭时对敌方总部造成 3 点伤害。'},
-  {id:'jp_ho',      fac:'jp', name:'一式 75 毫米炮',type:'unit', cost:4, op:2, atk:3, hp:4, rng:'ranged', smoke:true, text:'远程（射程 4 格）。烟幕：行动前不能被攻击。'},
+  {id:'jp_ho',      fac:'jp', name:'一式 75 毫米炮',type:'unit', cost:4, op:2, atk:3, hp:4, rng:'ranged', smoke:true, text:'远程。烟幕：行动前不能被攻击。'},
   {id:'jp_type1',   fac:'jp', name:'一式中战车',    type:'unit', cost:5, op:1, atk:5, hp:4, rng:'melee',  text:'后期主力中型坦克。'},
   {id:'jp_snl',     fac:'jp', name:'海军特别陆战队',type:'unit', cost:5, op:1, atk:5, hp:5, rng:'melee',  guard:true, text:'守护。死守据点的精锐。'},
 
@@ -909,17 +921,17 @@ const CARDS = [
   {id:'us_lee',     fac:'us', name:'M3 李',         type:'unit', cost:3, op:1, atk:3, hp:3, rng:'melee',  text:'双炮塔的中型坦克。'},
   {id:'us_ranger',  fac:'us', name:'游骑兵',        type:'unit', cost:3, op:1, atk:3, hp:3, rng:'melee',  flash:true, ambush:true, text:'闪击。伏击：被近战攻击时先手反击。'},
   {id:'us_marines', fac:'us', name:'海军陆战队',    type:'unit', cost:3, op:1, atk:3, hp:3, rng:'melee',  guard:true, text:'守护。'},
-  {id:'us_how',     fac:'us', name:'榴弹炮',        type:'unit', cost:3, op:2, atk:2, hp:3, rng:'ranged', smoke:true, text:'远程（射程 4 格）。烟幕：行动前不能被攻击。'},
+  {id:'us_how',     fac:'us', name:'榴弹炮',        type:'unit', cost:3, op:2, atk:2, hp:3, rng:'ranged', smoke:true, text:'远程。烟幕：行动前不能被攻击。'},
   {id:'us_shrm',    fac:'us', name:'谢尔曼坦克',    type:'unit', cost:4, op:1, atk:4, hp:4, rng:'melee',  armor:1, text:'重甲 1。'},
   {id:'us_wolver',  fac:'us', name:'狼獾',          type:'unit', cost:4, op:1, atk:4, hp:3, rng:'melee',  deploy:{k:'dmg', t:'any', n:2}, text:'部署：对一个单位造成 2 点伤害。'},
   {id:'us_p51', air:true,     fac:'us', name:'P-51 野马',     type:'unit', cost:4, op:1, atk:4, hp:3, rng:'melee',  flash:true, text:'闪击。'},
   {id:'us_p47', air:true,     fac:'us', name:'P-47 雷电',     type:'unit', cost:4, op:1, atk:4, hp:4, rng:'melee',  text:'重装甲战斗机。'},
   {id:'us_airborne',fac:'us', name:'空降师',        type:'unit', cost:4, op:1, atk:4, hp:4, rng:'melee',  flash:true, text:'闪击。'},
-  {id:'us_b25', air:true,     fac:'us', name:'B-25 米切尔',   type:'unit', cost:5, op:2, atk:4, hp:3, rng:'ranged', text:'空军（射程 2 格）。中型轰炸机。'},
-  {id:'us_jackson', fac:'us', name:'杰克逊',        type:'unit', cost:5, op:1, atk:5, hp:3, rng:'ranged', text:'远程（射程 4 格）。重型歼击车。'},
+  {id:'us_b25', air:true,     fac:'us', name:'B-25 米切尔',   type:'unit', cost:5, op:2, atk:4, hp:3, rng:'ranged', text:'空军（远程）。中型轰炸机。'},
+  {id:'us_jackson', fac:'us', name:'杰克逊',        type:'unit', cost:5, op:1, atk:5, hp:3, rng:'ranged', text:'远程。重型歼击车。'},
   {id:'us_pershing',fac:'us', name:'潘兴',          type:'unit', cost:5, op:1, atk:5, hp:5, rng:'melee',  armor:1, text:'重甲 1。'},
   {id:'us_b17', air:true,     fac:'us', name:'B-17 空中堡垒', type:'unit', cost:6, op:2, atk:5, hp:5, rng:'melee',  deploy:{k:'dmgAll', scope:'enemy', n:2}, text:'部署：对所有敌方单位造成 2 点伤害。'},
-  {id:'us_hellcat', fac:'us', name:'M18 地狱猫',   type:'unit', cost:4, op:1, atk:4, hp:3, rng:'ranged', text:'远程（射程 4 格）。高速歼击车。'},
+  {id:'us_hellcat', fac:'us', name:'M18 地狱猫',   type:'unit', cost:4, op:1, atk:4, hp:3, rng:'ranged', text:'远程。高速歼击车。'},
 
   {id:'us_mor',     fac:'us', name:'物资补给',      type:'order', cost:1, effect:{k:'heal', t:'friendly', n:3}, text:'恢复一个友方单位 3 点防御。'},
   {id:'us_mob',     fac:'us', name:'工业动员',      type:'order', cost:2, effect:{k:'buffAll', atk:1, hp:0}, text:'所有友方单位获得 +1 攻击。'},
@@ -937,16 +949,16 @@ const CARDS = [
   {id:'uk_tom',     fac:'uk', name:'步兵连',        type:'unit', cost:1, op:1, atk:1, hp:2, rng:'melee',  guard:true, text:'守护。'},
   {id:'uk_bren',    fac:'uk', name:'布伦机枪组',    type:'unit', cost:1, op:1, atk:1, hp:2, rng:'melee',  text:'轻机枪小组。'},
   {id:'uk_arm',     fac:'uk', name:'装甲侦察车',    type:'unit', cost:2, op:1, atk:2, hp:2, rng:'melee',  flash:true, text:'闪击。'},
-  {id:'uk_sni',     fac:'uk', name:'狙击手',        type:'unit', cost:2, op:2, atk:2, hp:2, rng:'ranged', smoke:true, text:'远程（射程 4 格）。烟幕：行动前不能被攻击。'},
-  {id:'uk_6pdr',    fac:'uk', name:'6 磅炮',        type:'unit', cost:2, op:2, atk:2, hp:2, rng:'ranged', text:'远程（射程 4 格）。反坦克炮。'},
+  {id:'uk_sni',     fac:'uk', name:'狙击手',        type:'unit', cost:2, op:2, atk:2, hp:2, rng:'ranged', smoke:true, text:'远程。烟幕：行动前不能被攻击。'},
+  {id:'uk_6pdr',    fac:'uk', name:'6 磅炮',        type:'unit', cost:2, op:2, atk:2, hp:2, rng:'ranged', text:'远程。反坦克炮。'},
   {id:'uk_matilda', fac:'uk', name:'玛蒂尔达',      type:'unit', cost:3, op:1, atk:3, hp:4, rng:'melee',  armor:1, text:'重甲 1。'},
-  {id:'uk_how',     fac:'uk', name:'野炮阵地',      type:'unit', cost:3, op:2, atk:2, hp:3, rng:'ranged', smoke:true, text:'远程（射程 4 格）。烟幕：行动前不能被攻击。'},
+  {id:'uk_how',     fac:'uk', name:'野炮阵地',      type:'unit', cost:3, op:2, atk:2, hp:3, rng:'ranged', smoke:true, text:'远程。烟幕：行动前不能被攻击。'},
   {id:'uk_gurkha',  fac:'uk', name:'廓尔喀兵',      type:'unit', cost:3, op:1, atk:3, hp:3, rng:'melee',  text:'凶悍的近战部队。'},
   {id:'uk_hurri', air:true,   fac:'uk', name:'飓风战斗机',    type:'unit', cost:3, op:1, atk:3, hp:3, rng:'melee',  text:'不列颠空战的主力。'},
   {id:'uk_sas',     fac:'uk', name:'皇家空降特勤队',type:'unit', cost:3, op:1, atk:3, hp:3, rng:'melee',  flash:true, ambush:true, text:'闪击。伏击：被近战攻击时先手反击。'},
   {id:'uk_cromwell',fac:'uk', name:'克伦威尔',      type:'unit', cost:4, op:1, atk:4, hp:4, rng:'melee',  flash:true, text:'闪击。'},
   {id:'uk_firefly', fac:'uk', name:'萤火虫',        type:'unit', cost:4, op:1, atk:4, hp:3, rng:'melee',  armor:1, text:'重甲 1。换装长身管火炮。'},
-  {id:'uk_25pdr',   fac:'uk', name:'25 磅炮',       type:'unit', cost:4, op:2, atk:3, hp:4, rng:'ranged', smoke:true, text:'远程（射程 4 格）。烟幕：行动前不能被攻击。'},
+  {id:'uk_25pdr',   fac:'uk', name:'25 磅炮',       type:'unit', cost:4, op:2, atk:3, hp:4, rng:'ranged', smoke:true, text:'远程。烟幕：行动前不能被攻击。'},
   {id:'uk_spit', air:true,    fac:'uk', name:'喷火战斗机',    type:'unit', cost:4, op:1, atk:4, hp:3, rng:'melee',  flash:true, text:'闪击。'},
   {id:'uk_desert',  fac:'uk', name:'沙漠之鼠',      type:'unit', cost:4, op:1, atk:4, hp:4, rng:'melee',  text:'北非战场的精锐。'},
   {id:'uk_chur',    fac:'uk', name:'丘吉尔步兵坦克',type:'unit', cost:5, op:2, atk:5, hp:6, rng:'melee',  guard:true, armor:1, text:'守护 + 重甲 1。'},
@@ -971,14 +983,14 @@ const CARDS = [
   {id:'kmt_militia',fac:'kmt', name:'民团',         type:'unit', cost:1, op:1, atk:1, hp:1, rng:'melee',  guard:true, text:'守护。'},
   {id:'kmt_sich',   fac:'kmt', name:'川军步兵',     type:'unit', cost:2, op:1, atk:1, hp:4, rng:'melee',  guard:true, text:'守护。'},
   {id:'kmt_ger',    fac:'kmt', name:'德械师',       type:'unit', cost:2, op:1, atk:2, hp:3, rng:'melee',  flash:true, text:'闪击。'},
-  {id:'kmt_at',     fac:'kmt', name:'战防炮',       type:'unit', cost:2, op:2, atk:2, hp:2, rng:'ranged', smoke:true, text:'远程（射程 4 格）。烟幕：行动前不能被攻击。'},
+  {id:'kmt_at',     fac:'kmt', name:'战防炮',       type:'unit', cost:2, op:2, atk:2, hp:2, rng:'ranged', smoke:true, text:'远程。烟幕：行动前不能被攻击。'},
   {id:'kmt_cav',    fac:'kmt', name:'骑兵连',       type:'unit', cost:2, op:1, atk:3, hp:1, rng:'melee',  flash:true, text:'闪击。'},
   {id:'kmt_eng',    fac:'kmt', name:'工兵营',       type:'unit', cost:2, op:1, atk:1, hp:3, rng:'melee',  deploy:{k:'healHQ', n:3}, text:'部署：恢复己方总部 3 点血量。'},
   {id:'kmt_exp',    fac:'kmt', name:'远征军',       type:'unit', cost:3, op:1, atk:3, hp:3, rng:'melee',  text:'远征劲旅，攻守均衡。'},
   {id:'kmt_air', air:true,    fac:'kmt', name:'空军中队',     type:'unit', cost:3, op:1, atk:3, hp:2, rng:'melee',  flash:true, text:'闪击。'},
   {id:'kmt_grd',    fac:'kmt', name:'卫戍营',       type:'unit', cost:3, op:1, atk:2, hp:5, rng:'melee',  guard:true, text:'守护。'},
   {id:'kmt_88',     fac:'kmt', name:'八十八师',     type:'unit', cost:4, op:1, atk:4, hp:4, rng:'melee',  text:'中央军嫡系，训练精良。'},
-  {id:'kmt_arty',   fac:'kmt', name:'炮兵旅',       type:'unit', cost:4, op:2, atk:3, hp:4, rng:'ranged', smoke:true, text:'远程（射程 4 格）。烟幕：行动前不能被攻击。'},
+  {id:'kmt_arty',   fac:'kmt', name:'炮兵旅',       type:'unit', cost:4, op:2, atk:3, hp:4, rng:'ranged', smoke:true, text:'远程。烟幕：行动前不能被攻击。'},
   {id:'kmt_arm',    fac:'kmt', name:'装甲兵团',     type:'unit', cost:4, op:2, atk:4, hp:4, rng:'melee',  armor:1, text:'重甲 1。'},
   {id:'kmt_tiger',  fac:'kmt', name:'暂编师',       type:'unit', cost:4, op:1, atk:4, hp:3, rng:'melee',  text:'仓促编成的野战师。'},
   {id:'kmt_jiao',   fac:'kmt', name:'教导总队',     type:'unit', cost:5, op:1, atk:5, hp:5, rng:'melee',  guard:true, text:'守护。'},
@@ -1008,7 +1020,7 @@ const CARDS = [
   {id:'ccp_mine',   fac:'ccp', name:'地雷组',       type:'unit', cost:2, op:1, atk:1, hp:3, rng:'melee',  deploy:{k:'dmgAll', scope:'enemy', n:1}, text:'部署：对所有敌方单位造成 1 点伤害。'},
   {id:'ccp_nurse',  fac:'ccp', name:'卫生队',       type:'unit', cost:2, op:1, atk:1, hp:3, rng:'melee',  deploy:{k:'healHQ', n:3}, text:'部署：恢复己方总部 3 点血量。'},
   {id:'ccp_cav',    fac:'ccp', name:'骑兵连',       type:'unit', cost:3, op:1, atk:3, hp:3, rng:'melee',  text:'机动步兵，适合两翼穿插。'},
-  {id:'ccp_art',    fac:'ccp', name:'炮兵连',       type:'unit', cost:3, op:2, atk:2, hp:3, rng:'ranged', smoke:true, text:'远程（射程 4 格）。烟幕：行动前不能被攻击。'},
+  {id:'ccp_art',    fac:'ccp', name:'炮兵连',       type:'unit', cost:3, op:2, atk:2, hp:3, rng:'ranged', smoke:true, text:'远程。烟幕：行动前不能被攻击。'},
   {id:'ccp_xin',    fac:'ccp', name:'新四军',       type:'unit', cost:3, op:1, atk:3, hp:3, rng:'melee',  flash:true, text:'闪击。'},
   {id:'ccp_rail',   fac:'ccp', name:'铁道游击队',   type:'unit', cost:3, op:1, atk:3, hp:2, rng:'melee',  ambush:true, deploy:{k:'dmg', t:'any', n:2}, text:'伏击。部署：对一个单位造成 2 点伤害。'},
   {id:'ccp_main',   fac:'ccp', name:'主力团',       type:'unit', cost:4, op:2, atk:4, hp:5, rng:'melee',  guard:true, text:'守护。'},
@@ -1035,10 +1047,10 @@ const CARDS = [
   {id:'jp_chihe',   fac:'jp', name:'三式中战车',    type:'unit', cost:4, op:1, atk:4, hp:4, rng:'melee',  text:'战争后期赶工的中型坦克。'},
   {id:'jp_chiri',   fac:'jp', name:'五式中战车',    type:'unit', cost:6, op:2, atk:6, hp:6, rng:'melee',  armor:1, text:'重甲 1。只停留在图纸与样车阶段的重坦。'},
   {id:'jp_kachi',   fac:'jp', name:'特二式内火艇',  type:'unit', cost:3, op:1, atk:3, hp:3, rng:'melee',  ambush:true, text:'伏击：被近战攻击时先手反击。'},
-  {id:'jp_honi',    fac:'jp', name:'一式炮战车',    type:'unit', cost:4, op:2, atk:3, hp:4, rng:'ranged', smoke:true, text:'远程（射程 4 格）。烟幕：行动前不能被攻击。'},
-  {id:'jp_41gun',   fac:'jp', name:'四一式山炮',    type:'unit', cost:2, op:1, atk:1, hp:3, rng:'ranged', smoke:true, text:'远程（射程 4 格）。烟幕：行动前不能被攻击。'},
-  {id:'jp_38gun',   fac:'jp', name:'三八式野炮',    type:'unit', cost:3, op:1, atk:2, hp:3, rng:'ranged', smoke:true, text:'远程（射程 4 格）。烟幕：行动前不能被攻击。'},
-  {id:'jp_96aa',    fac:'jp', name:'九六式高射机关炮',type:'unit', cost:2, op:1, atk:2, hp:3, rng:'ranged', smoke:true, text:'远程（射程 4 格）。烟幕：行动前不能被攻击。'},
+  {id:'jp_honi',    fac:'jp', name:'一式炮战车',    type:'unit', cost:4, op:2, atk:3, hp:4, rng:'ranged', smoke:true, text:'远程。烟幕：行动前不能被攻击。'},
+  {id:'jp_41gun',   fac:'jp', name:'四一式山炮',    type:'unit', cost:2, op:1, atk:1, hp:3, rng:'ranged', smoke:true, text:'远程。烟幕：行动前不能被攻击。'},
+  {id:'jp_38gun',   fac:'jp', name:'三八式野炮',    type:'unit', cost:3, op:1, atk:2, hp:3, rng:'ranged', smoke:true, text:'远程。烟幕：行动前不能被攻击。'},
+  {id:'jp_96aa',    fac:'jp', name:'九六式高射机关炮',type:'unit', cost:2, op:1, atk:2, hp:3, rng:'ranged', smoke:true, text:'远程。烟幕：行动前不能被攻击。'},
   {id:'jp_ki43', air:true,    fac:'jp', name:'一式战斗机「隼」',type:'unit', cost:3, op:1, atk:3, hp:2, rng:'melee', flash:true, text:'闪击。轻快灵活的主力战机。'},
   {id:'jp_ki61', air:true,    fac:'jp', name:'三式战斗机「飞燕」',type:'unit', cost:3, op:1, atk:3, hp:3, rng:'melee', flash:true, text:'闪击。液冷发动机的截击机。'},
   {id:'jp_ki84', air:true,    fac:'jp', name:'四式战斗机「疾风」',type:'unit', cost:4, op:1, atk:4, hp:3, rng:'melee', flash:true, text:'闪击。'},
@@ -1053,9 +1065,9 @@ const CARDS = [
   /* ===== 美国 · 补充（至 50 张） ===== */
   {id:'us_garand',  fac:'us', name:'M1 加兰德步兵', type:'unit', cost:1, op:1, atk:1, hp:2, rng:'melee',  text:'美军标准步兵班。'},
   {id:'us_bar',     fac:'us', name:'勃朗宁自动步枪组',type:'unit', cost:2, op:1, atk:2, hp:2, rng:'melee', guard:true, text:'守护：敌人须先攻击它。'},
-  {id:'us_bazooka', fac:'us', name:'巴祖卡小组',    type:'unit', cost:2, op:1, atk:2, hp:2, rng:'ranged', text:'远程（射程 4 格）。反坦克火箭筒小组。'},
-  {id:'us_mortar',  fac:'us', name:'60 毫米迫击炮组',type:'unit', cost:2, op:1, atk:1, hp:3, rng:'ranged', smoke:true, text:'远程（射程 4 格）。烟幕：行动前不能被攻击。'},
-  {id:'us_m7',      fac:'us', name:'M7 牧师自行火炮',type:'unit', cost:4, op:2, atk:3, hp:5, rng:'ranged', smoke:true, text:'远程（射程 4 格）。烟幕：行动前不能被攻击。'},
+  {id:'us_bazooka', fac:'us', name:'巴祖卡小组',    type:'unit', cost:2, op:1, atk:2, hp:2, rng:'ranged', text:'远程。反坦克火箭筒小组。'},
+  {id:'us_mortar',  fac:'us', name:'60 毫米迫击炮组',type:'unit', cost:2, op:1, atk:1, hp:3, rng:'ranged', smoke:true, text:'远程。烟幕：行动前不能被攻击。'},
+  {id:'us_m7',      fac:'us', name:'M7 牧师自行火炮',type:'unit', cost:4, op:2, atk:3, hp:5, rng:'ranged', smoke:true, text:'远程。烟幕：行动前不能被攻击。'},
   {id:'us_m8',      fac:'us', name:'M8 灰狗装甲车', type:'unit', cost:2, op:1, atk:2, hp:2, rng:'melee',  flash:true, text:'闪击。'},
   {id:'us_m24',     fac:'us', name:'M24 霞飞轻型坦克',type:'unit', cost:3, op:1, atk:3, hp:3, rng:'melee', flash:true, text:'闪击。'},
   {id:'us_p38', air:true,     fac:'us', name:'P-38 闪电',     type:'unit', cost:3, op:1, atk:3, hp:3, rng:'melee',  flash:true, text:'闪击。双发重型战斗机。'},
@@ -1067,13 +1079,13 @@ const CARDS = [
   {id:'us_101',     fac:'us', name:'101 空降师',    type:'unit', cost:5, op:2, atk:4, hp:4, rng:'melee',  flash:true, text:'闪击。'},
   {id:'us_82',      fac:'us', name:'82 空降师',     type:'unit', cost:5, op:2, atk:4, hp:5, rng:'melee',  flash:true, text:'闪击。'},
   {id:'us_seabee',  fac:'us', name:'海蜂工程队',    type:'unit', cost:3, op:1, atk:2, hp:4, rng:'melee',  deploy:{k:'draw', n:1}, text:'部署：抽 1 张牌。'},
-  {id:'us_missouri',fac:'us', name:'密苏里号战列舰',type:'unit', cost:7, op:2, atk:7, hp:7, rng:'ranged', text:'舰船（射程 1 格）。406 毫米主炮的海上堡垒。'},
+  {id:'us_missouri',fac:'us', name:'密苏里号战列舰',type:'unit', cost:7, op:2, atk:7, hp:7, rng:'ranged', text:'舰船（近战）。406 毫米主炮的海上堡垒。'},
   {id:'us_carrier', fac:'us', name:'企业号航母',    type:'unit', cost:7, op:2, atk:6, hp:6, rng:'melee',  deploy:{k:'dmgAll', scope:'enemy', n:3}, text:'部署：对所有敌方单位造成 3 点伤害。'},
   {id:'us_firecover',fac:'us', name:'火力覆盖',     type:'order', cost:4, effect:{k:'dmgAll', scope:'enemy', n:2}, text:'对所有敌方单位造成 2 点伤害。'},
   {id:'us_torch',   fac:'us', name:'火炬行动',      type:'order', cost:5, effect:{k:'summon', name:'登陆步兵', atk:2, hp:2, n:3}, text:'在己方领地召唤三个 2/2 的登陆步兵。'},
 
   /* ===== 英国 · 补充（至 50 张） ===== */
-  {id:'uk_17pdr',   fac:'uk', name:'17 磅炮',       type:'unit', cost:4, op:2, atk:3, hp:4, rng:'ranged', smoke:true, text:'远程（射程 4 格）。烟幕：行动前不能被攻击。'},
+  {id:'uk_17pdr',   fac:'uk', name:'17 磅炮',       type:'unit', cost:4, op:2, atk:3, hp:4, rng:'ranged', smoke:true, text:'远程。烟幕：行动前不能被攻击。'},
   {id:'uk_crusader',fac:'uk', name:'十字军坦克',    type:'unit', cost:3, op:1, atk:3, hp:3, rng:'melee',  flash:true, text:'闪击。'},
   {id:'uk_daimler', fac:'uk', name:'戴姆勒装甲车',  type:'unit', cost:2, op:1, atk:2, hp:2, rng:'melee',  flash:true, text:'闪击。'},
   {id:'uk_uc',      fac:'uk', name:'通用运载车',    type:'unit', cost:1, op:1, atk:1, hp:1, rng:'melee',  flash:true, text:'闪击。布伦机枪车。'},
@@ -1084,9 +1096,9 @@ const CARDS = [
   {id:'uk_typhoon', air:true, fac:'uk', name:'台风战斗轰炸机',type:'unit', cost:4, op:1, atk:4, hp:3, rng:'melee',  deploy:{k:'dmg', t:'enemy', n:2}, text:'部署：对一个敌方单位造成 2 点伤害。'},
   {id:'uk_mosquito', air:true, fac:'uk', name:'蚊式轰炸机',    type:'unit', cost:4, op:1, atk:4, hp:2, rng:'melee',  deploy:{k:'dmg', t:'enemy', n:3}, text:'部署：对一个敌方单位造成 3 点伤害。'},
   {id:'uk_halifax', air:true, fac:'uk', name:'哈利法克斯轰炸机',type:'unit', cost:6, op:2, atk:5, hp:5, rng:'melee', deploy:{k:'dmgAll', scope:'enemy', n:2}, text:'部署：对所有敌方单位造成 2 点伤害。'},
-  {id:'uk_hood',    fac:'uk', name:'胡德号',        type:'unit', cost:6, op:2, atk:6, hp:6, rng:'ranged', text:'舰船（射程 1 格）。战列巡洋舰。'},
-  {id:'uk_wales',   fac:'uk', name:'威尔士亲王号',  type:'unit', cost:6, op:2, atk:5, hp:7, rng:'ranged', text:'舰船（射程 1 格）。'},
-  {id:'uk_destroyer',fac:'uk', name:'驱逐舰队',     type:'unit', cost:4, op:1, atk:4, hp:3, rng:'ranged', smoke:true, text:'舰船（射程 1 格）。烟幕：行动前不能被攻击。'},
+  {id:'uk_hood',    fac:'uk', name:'胡德号',        type:'unit', cost:6, op:2, atk:6, hp:6, rng:'ranged', text:'舰船（近战）。战列巡洋舰。'},
+  {id:'uk_wales',   fac:'uk', name:'威尔士亲王号',  type:'unit', cost:6, op:2, atk:5, hp:7, rng:'ranged', text:'舰船（近战）。'},
+  {id:'uk_destroyer',fac:'uk', name:'驱逐舰队',     type:'unit', cost:4, op:1, atk:4, hp:3, rng:'ranged', smoke:true, text:'舰船（近战）。烟幕：行动前不能被攻击。'},
   {id:'uk_ultra',   fac:'uk', name:'密码破译',      type:'order', cost:2, effect:{k:'draw', n:2}, text:'抽 2 张牌。'},
   {id:'uk_churchill',fac:'uk', name:'丘吉尔演讲',   type:'order', cost:3, effect:{k:'buffAll', atk:1, hp:2}, text:'所有友方单位获得 +1 攻击、+2 防御。'},
   {id:'uk_bob',     fac:'uk', name:'不列颠之战',    type:'order', cost:5, effect:{k:'dmgAll', scope:'enemy', n:2}, text:'对所有敌方单位造成 2 点伤害。'},
@@ -1103,9 +1115,9 @@ const CARDS = [
   {id:'kmt_pistol', fac:'kmt', name:'手枪队',       type:'unit', cost:2, op:1, atk:2, hp:2, rng:'melee',  flash:true, text:'闪击。'},
   {id:'kmt_mp',     fac:'kmt', name:'宪兵队',       type:'unit', cost:2, op:1, atk:2, hp:3, rng:'melee',  guard:true, text:'守护：敌人须先攻击它。'},
   {id:'kmt_plain',  fac:'kmt', name:'便衣队',       type:'unit', cost:1, op:1, atk:1, hp:1, rng:'melee',  ambush:true, text:'伏击：被近战攻击时先手反击。'},
-  {id:'kmt_mortar', fac:'kmt', name:'迫击炮班',     type:'unit', cost:2, op:1, atk:1, hp:3, rng:'ranged', smoke:true, text:'远程（射程 4 格）。烟幕：行动前不能被攻击。'},
+  {id:'kmt_mortar', fac:'kmt', name:'迫击炮班',     type:'unit', cost:2, op:1, atk:1, hp:3, rng:'ranged', smoke:true, text:'远程。烟幕：行动前不能被攻击。'},
   {id:'kmt_hmg',    fac:'kmt', name:'重机枪连',     type:'unit', cost:3, op:1, atk:2, hp:4, rng:'melee',  guard:true, text:'守护：敌人须先攻击它。'},
-  {id:'kmt_mtngun', fac:'kmt', name:'山炮营',       type:'unit', cost:3, op:1, atk:2, hp:3, rng:'ranged', smoke:true, text:'远程（射程 4 格）。烟幕：行动前不能被攻击。'},
+  {id:'kmt_mtngun', fac:'kmt', name:'山炮营',       type:'unit', cost:3, op:1, atk:2, hp:3, rng:'ranged', smoke:true, text:'远程。烟幕：行动前不能被攻击。'},
   {id:'kmt_t26',    fac:'kmt', name:'T-26 坦克',    type:'unit', cost:3, op:1, atk:3, hp:3, rng:'melee',  text:'苏援轻型坦克。'},
   {id:'kmt_vickers',fac:'kmt', name:'维克斯坦克',   type:'unit', cost:2, op:1, atk:2, hp:2, rng:'melee',  text:'进口轻型坦克。'},
   {id:'kmt_cv33',   fac:'kmt', name:'CV33 超轻型坦克',type:'unit', cost:1, op:1, atk:1, hp:1, rng:'melee', flash:true, text:'闪击。'},
@@ -1115,7 +1127,7 @@ const CARDS = [
   {id:'kmt_airsupply',fac:'kmt', name:'空中补给',   type:'order', cost:3, effect:{k:'draw', n:2}, text:'抽 2 张牌。'},
   {id:'kmt_industry',fac:'kmt', name:'兵工内迁',    type:'order', cost:4, effect:{k:'kredit', n:3}, text:'获得 3 个指挥点。'},
   {id:'kmt_shipai', fac:'kmt', name:'石牌保卫战',   type:'order', cost:5, effect:{k:'buffAll', atk:2, hp:1}, text:'所有友方单位获得 +2 攻击、+1 防御。'},
-  {id:'kmt_flame',  fac:'kmt', name:'火焰喷射组',   type:'unit', cost:3, op:1, atk:3, hp:2, rng:'ranged', text:'远程（射程 4 格）。清障与攻坚的利器。'},
+  {id:'kmt_flame',  fac:'kmt', name:'火焰喷射组',   type:'unit', cost:3, op:1, atk:3, hp:2, rng:'ranged', text:'远程。清障与攻坚的利器。'},
   {id:'kmt_rally',  fac:'kmt', name:'一寸山河一寸血',type:'order', cost:6, effect:{k:'summon', name:'抗战新兵', atk:2, hp:2, n:3}, text:'在己方领地召唤三个 2/2 的抗战新兵。'},
 
   /* ===== 中共 · 补充（至 50 张） ===== */
@@ -1150,8 +1162,8 @@ const CARDS = [
   {id:'x_de_pzg',       exp:true, fac:'de',  name:'豹式 G 型',     type:'unit', cost:5, op:1, atk:5, hp:5, rng:'melee', armor:1, text:'重甲 1。'},
   {id:'x_de_tigere',    exp:true, fac:'de',  name:'虎式 E 型',     type:'unit', cost:6, op:2, atk:6, hp:7, rng:'melee', armor:1, text:'重甲 1。'},
   {id:'x_de_wacht',     exp:true, fac:'de',  name:'卫戍团',        type:'unit', cost:3, op:1, atk:2, hp:5, rng:'melee', guard:true, text:'守护：敌人须先攻击它。'},
-  {id:'x_de_flakheavy', exp:true, fac:'de',  name:'重型高炮连',    type:'unit', cost:4, op:2, atk:4, hp:3, rng:'ranged', text:'远程（射程 4 格）。'},
-  {id:'x_de_rocket',    exp:true, fac:'de',  name:'火箭炮连',      type:'unit', cost:5, op:2, atk:4, hp:4, rng:'ranged', text:'远程（射程 4 格）。'},
+  {id:'x_de_flakheavy', exp:true, fac:'de',  name:'重型高炮连',    type:'unit', cost:4, op:2, atk:4, hp:3, rng:'ranged', text:'远程。'},
+  {id:'x_de_rocket',    exp:true, fac:'de',  name:'火箭炮连',      type:'unit', cost:5, op:2, atk:4, hp:4, rng:'ranged', text:'远程。'},
   {id:'x_de_me262',     exp:true, fac:'de',  name:'喷气战斗机',    type:'unit', cost:6, op:1, atk:5, hp:3, rng:'melee', air:true, text:'空军。'},
   {id:'x_de_scout',     exp:true, fac:'de',  name:'装甲侦察',      type:'order', cost:1, effect:{k:'draw', n:1}, text:'抽 1 张牌。'},
   {id:'x_de_atamb',     exp:true, fac:'de',  name:'反坦克伏击',    type:'order', cost:2, effect:{k:'dmg', t:'enemy', n:3}, text:'对一个敌方单位造成 3 点伤害。'},
@@ -1168,8 +1180,8 @@ const CARDS = [
   {id:'x_jp_chiha',     exp:true, fac:'jp',  name:'九七式中战车',  type:'unit', cost:3, op:1, atk:3, hp:3, rng:'melee', text:'现役中型坦克。'},
   {id:'x_jp_ha95',      exp:true, fac:'jp',  name:'九五式轻战车',  type:'unit', cost:2, op:1, atk:2, hp:2, rng:'melee', flash:true, text:'闪击。'},
   {id:'x_jp_chihe',     exp:true, fac:'jp',  name:'一式中战车',    type:'unit', cost:4, op:1, atk:4, hp:4, rng:'melee', text:'后期型中型坦克。'},
-  {id:'x_jp_mtn',       exp:true, fac:'jp',  name:'九四式山炮',    type:'unit', cost:2, op:2, atk:2, hp:2, rng:'ranged', text:'远程（射程 4 格）。'},
-  {id:'x_jp_how',       exp:true, fac:'jp',  name:'九六式榴弹炮',  type:'unit', cost:3, op:2, atk:3, hp:3, rng:'ranged', text:'远程（射程 4 格）。'},
+  {id:'x_jp_mtn',       exp:true, fac:'jp',  name:'九四式山炮',    type:'unit', cost:2, op:2, atk:2, hp:2, rng:'ranged', text:'远程。'},
+  {id:'x_jp_how',       exp:true, fac:'jp',  name:'九六式榴弹炮',  type:'unit', cost:3, op:2, atk:3, hp:3, rng:'ranged', text:'远程。'},
   {id:'x_jp_zero',      exp:true, fac:'jp',  name:'零式舰战',      type:'unit', cost:3, op:1, atk:3, hp:2, rng:'melee', air:true, flash:true, text:'空军。闪击。'},
   {id:'x_jp_shiden',    exp:true, fac:'jp',  name:'紫电改',        type:'unit', cost:4, op:1, atk:4, hp:2, rng:'melee', air:true, text:'空军。'},
   {id:'x_jp_hakko',     exp:true, fac:'jp',  name:'八纮一宇',      type:'order', cost:5, effect:{k:'buffAll', atk:2, hp:1}, text:'所有友方单位获得 +2 攻击、+1 防御。'},
@@ -1186,7 +1198,7 @@ const CARDS = [
   {id:'x_us_pershing',  exp:true, fac:'us',  name:'M26 潘兴',      type:'unit', cost:5, op:1, atk:5, hp:5, rng:'melee', armor:1, text:'重甲 1。'},
   {id:'x_us_stuart',    exp:true, fac:'us',  name:'M5 斯图亚特',   type:'unit', cost:2, op:1, atk:2, hp:2, rng:'melee', flash:true, text:'闪击。'},
   {id:'x_us_m8',        exp:true, fac:'us',  name:'M8 装甲车',     type:'unit', cost:2, op:1, atk:2, hp:2, rng:'melee', text:'轮式侦察装甲车。'},
-  {id:'x_us_155',       exp:true, fac:'us',  name:'155 榴弹炮',    type:'unit', cost:4, op:2, atk:3, hp:3, rng:'ranged', text:'远程（射程 4 格）。'},
+  {id:'x_us_155',       exp:true, fac:'us',  name:'155 榴弹炮',    type:'unit', cost:4, op:2, atk:3, hp:3, rng:'ranged', text:'远程。'},
   {id:'x_us_p51',       exp:true, fac:'us',  name:'P-51 野马',     type:'unit', cost:4, op:1, atk:4, hp:3, rng:'melee', air:true, text:'空军。'},
   {id:'x_us_b17',       exp:true, fac:'us',  name:'B-17 轰炸机',   type:'unit', cost:6, op:2, atk:6, hp:4, rng:'melee', air:true, text:'空军。'},
   {id:'x_us_marine',    exp:true, fac:'us',  name:'海军陆战团',    type:'unit', cost:4, op:1, atk:4, hp:5, rng:'melee', guard:true, text:'守护：敌人须先攻击它。'},
@@ -1206,7 +1218,7 @@ const CARDS = [
   {id:'x_uk_cromwell',  exp:true, fac:'uk',  name:'克伦威尔坦克',  type:'unit', cost:4, op:1, atk:4, hp:4, rng:'melee', text:'高速巡航坦克。'},
   {id:'x_uk_firefly',   exp:true, fac:'uk',  name:'萤火虫坦克',    type:'unit', cost:5, op:1, atk:5, hp:4, rng:'melee', text:'换装长身管炮的谢尔曼。'},
   {id:'x_uk_avre',      exp:true, fac:'uk',  name:'丘吉尔 AVRE',   type:'unit', cost:5, op:2, atk:4, hp:6, rng:'melee', armor:1, text:'重甲 1。'},
-  {id:'x_uk_25pdr',     exp:true, fac:'uk',  name:'25 磅炮',       type:'unit', cost:3, op:2, atk:3, hp:3, rng:'ranged', text:'远程（射程 4 格）。'},
+  {id:'x_uk_25pdr',     exp:true, fac:'uk',  name:'25 磅炮',       type:'unit', cost:3, op:2, atk:3, hp:3, rng:'ranged', text:'远程。'},
   {id:'x_uk_spitfire',  exp:true, fac:'uk',  name:'喷火战斗机',    type:'unit', cost:3, op:1, atk:3, hp:2, rng:'melee', air:true, flash:true, text:'空军。闪击。'},
   {id:'x_uk_typhoon',   exp:true, fac:'uk',  name:'台风攻击机',    type:'unit', cost:4, op:1, atk:4, hp:3, rng:'melee', air:true, text:'空军。'},
   {id:'x_uk_lancaster', exp:true, fac:'uk',  name:'兰开斯特轰炸机',type:'unit', cost:6, op:2, atk:6, hp:4, rng:'melee', air:true, text:'空军。'},
@@ -1222,8 +1234,8 @@ const CARDS = [
   {id:'x_kmt_200',      exp:true, fac:'kmt', name:'第 200 师',     type:'unit', cost:4, op:1, atk:4, hp:4, rng:'melee', text:'机械化师。'},
   {id:'x_kmt_22',       exp:true, fac:'kmt', name:'新 22 师',      type:'unit', cost:5, op:1, atk:5, hp:5, rng:'melee', text:'远征缅甸的主力师。'},
   {id:'x_kmt_german',   exp:true, fac:'kmt', name:'德械师',        type:'unit', cost:4, op:1, atk:4, hp:3, rng:'melee', text:'德式装备与训练。'},
-  {id:'x_kmt_at',       exp:true, fac:'kmt', name:'战防炮连',      type:'unit', cost:3, op:2, atk:3, hp:3, rng:'ranged', text:'远程（射程 4 格）。'},
-  {id:'x_kmt_mortar2',  exp:true, fac:'kmt', name:'迫击炮连',      type:'unit', cost:2, op:2, atk:2, hp:2, rng:'ranged', text:'远程（射程 4 格）。'},
+  {id:'x_kmt_at',       exp:true, fac:'kmt', name:'战防炮连',      type:'unit', cost:3, op:2, atk:3, hp:3, rng:'ranged', text:'远程。'},
+  {id:'x_kmt_mortar2',  exp:true, fac:'kmt', name:'迫击炮连',      type:'unit', cost:2, op:2, atk:2, hp:2, rng:'ranged', text:'远程。'},
   {id:'x_kmt_aa',       exp:true, fac:'kmt', name:'高射机枪连',    type:'unit', cost:2, op:1, atk:2, hp:3, rng:'melee', text:'对空火力。'},
   {id:'x_kmt_cav',      exp:true, fac:'kmt', name:'骑兵旅',        type:'unit', cost:3, op:1, atk:3, hp:2, rng:'melee', flash:true, text:'闪击。'},
   {id:'x_kmt_log',      exp:true, fac:'kmt', name:'辎重团',        type:'unit', cost:2, op:1, atk:1, hp:4, rng:'melee', text:'运输与补给。'},
@@ -1243,8 +1255,8 @@ const CARDS = [
   {id:'x_ccp_wg',       exp:true, fac:'ccp', name:'武工队',        type:'unit', cost:2, op:1, atk:2, hp:2, rng:'melee', flash:true, text:'闪击。'},
   {id:'x_ccp_tunnel2',  exp:true, fac:'ccp', name:'地道战民兵',    type:'unit', cost:1, op:1, atk:1, hp:3, rng:'melee', guard:true, text:'守护：敌人须先攻击它。'},
   {id:'x_ccp_cav',      exp:true, fac:'ccp', name:'骑兵侦察连',    type:'unit', cost:2, op:1, atk:2, hp:2, rng:'melee', flash:true, text:'闪击。'},
-  {id:'x_ccp_mortar',   exp:true, fac:'ccp', name:'迫击炮组',      type:'unit', cost:2, op:2, atk:2, hp:3, rng:'ranged', text:'远程（射程 4 格）。'},
-  {id:'x_ccp_at',       exp:true, fac:'ccp', name:'平射炮连',      type:'unit', cost:3, op:2, atk:3, hp:3, rng:'ranged', text:'远程（射程 4 格）。'},
+  {id:'x_ccp_mortar',   exp:true, fac:'ccp', name:'迫击炮组',      type:'unit', cost:2, op:2, atk:2, hp:3, rng:'ranged', text:'远程。'},
+  {id:'x_ccp_at',       exp:true, fac:'ccp', name:'平射炮连',      type:'unit', cost:3, op:2, atk:3, hp:3, rng:'ranged', text:'远程。'},
   {id:'x_ccp_med',      exp:true, fac:'ccp', name:'野战医院队',    type:'unit', cost:2, op:1, atk:1, hp:4, rng:'melee', text:'随军救护。'},
   {id:'x_ccp_main2',    exp:true, fac:'ccp', name:'主力团二营',    type:'unit', cost:4, op:1, atk:4, hp:5, rng:'melee', text:'主力团的一线营。'},
   {id:'x_ccp_col',      exp:true, fac:'ccp', name:'游击纵队',      type:'unit', cost:3, op:1, atk:3, hp:4, rng:'melee', text:'机动作战的纵队。'},
@@ -1351,7 +1363,7 @@ function unitKws(u){
   if(u.armor) out.push('重甲' + u.armor);
   return out;
 }
-/* 兵种：步兵 / 炮兵 / 空军 / 舰船 —— 决定移动方式与射程 */
+/* 兵种：步兵 / 炮兵 / 空军 / 舰船 —— 决定移动方式与近战/远程 */
 const SHIP_IDS = ['us_missouri','us_carrier','uk_hood','uk_wales','uk_destroyer','jp_jinrai','jp_kachi'];
 const KIND_NAME = { inf:'步兵', art:'炮兵', air:'空军', para:'空降兵', ship:'舰船' };
   const KIND_MOVE = { inf:'1 格，河流浅水可涉', art:'1 格，河流浅水可涉', air:'1–2 格，可越过山/水', para:'1 格，可在山地、河流、湖泊与海洋上移动', ship:'海上 5 格，不能上陆，可搭载 1 个单位' };
@@ -1379,7 +1391,7 @@ CARDS.forEach(c => {
   if(kindOfCard(c) !== 'ship') return;
   const t = c.text || '';
   if(t.indexOf('舰船单位') === 0) return;
-  c.text = '舰船单位 · 射程 1 格。' + t.replace(/^舰船（射程 1 格）\s*。?/, '');
+  c.text = '舰船单位 · 近战。' + t.replace(/^舰船（近战）\s*。?/, '');
 });
 function kindOf(u){
   if(!u) return 'inf';
@@ -1387,9 +1399,10 @@ function kindOf(u){
   if(u.air) return 'air';
   return (u.range === 'ranged' || u.rng === 'ranged') ? 'art' : 'inf';
 }
+function rngKind(u){ return rangeOf(u) > 1 ? '远程' : '近战'; }
 function rngLabel(u){
   const k = kindOf(u);
-  return KIND_NAME[k] + ' · 射程 ' + rangeOf(u);
+  return KIND_NAME[k] + ' · ' + rngKind(u);
 }
 function rangeOf(u){
   const k = kindOf(u);
@@ -2371,6 +2384,31 @@ function buildCells(R){
   }
   return cells;
 }
+/* ---------------------- 普通模式：正方形单元格，总共三行 ---------------------- */
+/* 单元格为正方形。上方一行玩家2支援阵线，中间一行前线（无主地带），下方一行玩家1支援阵线 */
+const NORMAL_COLS = 11, NORMAL_ROWS = 3;
+const NORMAL_Q0 = -5, NORMAL_Q1 = 5;
+function buildNormalCells(){
+  const cells = new Map();
+  for(let r = -1; r <= 1; r++){
+    for(let q = NORMAL_Q0; q <= NORMAL_Q1; q++){
+      cells.set(hexKey(q, r), { q, r, owner:null, unit:null, terrain:'plain', gap:false, river:false });
+    }
+  }
+  return cells;
+}
+function normalSupportRows(pid){ return pid === 1 ? [-1] : [1]; }   // 玩家1在上，玩家0在下
+function isNormalFrontRow(r){ return r === 0; }
+function normalCellInSupport(c, pid){ return !!c && normalSupportRows(pid).indexOf(c.r) >= 0; }
+/* 前线（r=0）上是否存在 pid 的敌方单位——有则对方必须先清空才能上前占领 */
+function normalFrontHasEnemyOf(pid){
+  for(const c of S.cells.values()){
+    if(!isNormalFrontRow(c.r)) continue;
+    const u = c.unit ? S.units.get(c.unit) : null;
+    if(u && u.owner !== pid) return true;
+  }
+  return false;
+}
 
 /* ---------------------- World 模式：世界地图 ---------------------- */
 /* 55 列 × 27 行，等距圆柱投影：# 陆地  . 海洋  ^ 山脉  * 雪山  ~ 河流 */
@@ -3179,10 +3217,12 @@ function buildDeckFromSource(sourceIds, size, fac){
 
 /* ---------------------- 新游戏 ---------------------- */
 function newGame(cfg){
-  const world = !!cfg.world;
+  const normal = !!cfg.normal;
+  if(normal) cfg.count = 2;
+  const world = !normal && !!cfg.world;
   const eraKey = ERAS[cfg.era] ? cfg.era : 'standard';
   const hp0 = Math.max(4, Math.round((cfg.hp || 20) * eraHpMul(eraKey)));
-  const cells = world ? buildWorldCells(cfg.mapKey) : buildCells(cfg.radius);
+  const cells = normal ? buildNormalCells() : (world ? buildWorldCells(cfg.mapKey) : buildCells(cfg.radius));
   const players = [];
   const seats = cfg.seats || [];
   for(let i = 0; i < cfg.count; i++){
@@ -3197,16 +3237,19 @@ function newGame(cfg){
     });
   }
   assignPlayerColors(players);
-  const map = world ? { regions:[], water:new Map() } : genTerrain(cells, cfg.radius, cfg.count);
+  const map = (world || normal) ? { regions:[], water:new Map() } : genTerrain(cells, cfg.radius, cfg.count);
   S = {
-    world, mapKey:cfg.mapKey || 'world2', era:eraKey, radius:world ? 0 : cfg.radius,
-    deckSize: world ? 160 : deckSizeTotal(cfg.radius, cfg.deckSize),
-    extent: world ? cellExtent(cells) : null,
+    world, normal, mapKey:cfg.mapKey || 'world2', era:eraKey, radius:(world || normal) ? 0 : cfg.radius,
+    deckSize: world ? 160 : (normal ? (cfg.deckSize || 60) : deckSizeTotal(cfg.radius, cfg.deckSize)),
+    extent: (world || normal) ? cellExtent(cells) : null,
     cells, players, units:new Map(),
     turnIndex:0, turnNo:0, order:[], log:[], over:false, winner:null, uid:1, started:false,
     regions:map.regions, water:map.water
   };
-  const hqs = world ? pickWorldHQ(cfg.count, players) : pickHQ(cfg.count, cfg.radius);
+  const hqs = normal ? [{ q:0, r:1 }, { q:0, r:-1 }] : (world ? pickWorldHQ(cfg.count, players) : pickHQ(cfg.count, cfg.radius));
+  if(normal){
+    /* 普通模式无领地：支援阵线格不设归属，仅总部格为玩家所有；前线由单位进入后占领 */
+  }
   const usedCityNames = new Set();
   players.forEach((p, i) => {
     p.hq = { q:hqs[i].q, r:hqs[i].r };
@@ -3215,11 +3258,13 @@ function newGame(cfg){
     usedCityNames.add(hqName);
     p.cities = [{ q:hqs[i].q, r:hqs[i].r, name:hqName, hp:hp0, maxHp:hp0, owner:i, hq:true, taken:false }];
   });
-  for(const p of players){
-    for(const d of DIRS){
-      /* 大本营周围 6 格全部算初始领地（山地与海域也算） */
-      const c = cells.get(hexKey(p.hq.q + d[0], p.hq.r + d[1]));
-      if(c && c.owner === null) c.owner = p.id;
+  if(!normal){
+    for(const p of players){
+      for(const d of DIRS){
+        /* 大本营周围 6 格全部算初始领地（山地与海域也算） */
+        const c = cells.get(hexKey(p.hq.q + d[0], p.hq.r + d[1]));
+        if(c && c.owner === null) c.owner = p.id;
+      }
     }
   }
   for(const p of players){ if(isTestAccount(p)) spawnTestShips(p, 10); }
@@ -3232,7 +3277,7 @@ function newGame(cfg){
       p.deck = buildDeck(p.fac, S.deckSize);
     }
   }
-  for(const p of players) p.deck = ensurePioneers(p.deck, p.fac, pioneerQuota(S.world));
+  for(const p of players) p.deck = ensurePioneers(p.deck, p.fac, normal ? 0 : pioneerQuota(S.world));
   if(world) for(const p of players) p.deck = applyWorldPioneers(p.deck, p, 4);
   for(const p of players) for(let k = 0; k < 4; k++) drawCard(p, true);
   S.log.push('战场展开：' + players.map(p => p.name + '（' + FACTIONS[p.fac].name + '）').join('、'));
@@ -3340,7 +3385,7 @@ function renderInfo(){
     h += '<div class="i-box i-hint"><span class="t">使用中：' + esc(card.name) + '</span>';
     if(card.type === 'unit'){
       h += '<span>部署 ' + card.cost + ' · 行动 ' + card.op + ' 指挥点</span><br>'
-        + '<span class="dim">' + (kindOfCard(card) === 'ship' ? '点击高亮的水域格部署' : '点击高亮的己方空格部署') + '</span>';
+        + '<span class="dim">' + (kindOfCard(card) === 'ship' ? (S.normal ? '普通模式没有海域，舰船无法部署' : '点击高亮的水域格部署') : '点击高亮的己方空格部署') + '</span>';
     } else {
       h += '<span>费用 ' + card.cost + ' 指挥点</span><br>';
       if(!fxTargetKind(card.effect)){
@@ -3364,7 +3409,7 @@ function renderInfo(){
         + '<div class="up-stats">'
         + '<div class="up-stat"><span>攻 击</span><b>' + comboAtk(u) + '</b></div>'
         + '<div class="up-stat"><span>防 御</span><b>' + shipHpTotal(u) + ' / ' + (u.hpMax + (u.cargo ? u.cargo.hpMax : 0)) + '</b></div>'
-        + (u.cargo ? '<div class="up-kw" style="margin-top:4px">搭载：<i>' + esc(u.cargo.name) + '（攻 ' + u.cargo.atk + ' · 防 ' + u.cargo.hp + '/' + u.cargo.hpMax + '）</i> · 按 E 脱离</div>' : '')
+        + (u.cargo ? '<div class="up-kw" style="margin-top:4px">搭载：<i>' + esc(u.cargo.name) + '（攻 ' + u.cargo.atk + ' · 防 ' + u.cargo.hp + '/' + u.cargo.hpMax + '）</i></div>' : '')
         + '<div class="up-stat"><span>行动花费</span><b>' + (u.op === 0 ? 0 : (u.op || 1)) + '</b></div>'
         + '<div class="up-stat"><span>射 程</span><b>' + rangeOf(u) + ' 格</b></div>'
         + '</div>'
@@ -3372,7 +3417,8 @@ function renderInfo(){
         + '<div class="up-text">' + esc(card.text || '—') + '</div>'
         + '<div class="up-state">本回合：' + (st.length ? '<b>' + st.join(' · ') + '</b>' : '待行动')
         + (u.hasMoved ? '<br><b>移动过的单位不能攻击</b>' : '') + '</div>'
-        + (isPioneerCard(p, u.cardId) ? '<button class="btn btn-primary" id="btn-found" style="width:100%;margin-top:8px">建 立 城 市</button>' : '')
+        + (u.cargo ? '<button class="btn btn-sm btn-primary" id="btn-unload" style="margin-top:8px">脱 离</button>' : '')
+        + (isPioneerCard(p, u.cardId) && !S.normal ? '<button class="btn btn-primary" id="btn-found" style="width:100%;margin-top:8px">建 立 城 市</button>' : '')
         + '</div>';
     }
   } else {
@@ -3392,6 +3438,12 @@ function renderInfo(){
   if(bu) bu.onclick = () => {
     if(LAN.active && LAN.role === 'guest'){ lanSend({ t:'use' }); return; }
     if(UI.card !== null) doOrder(p, UI.card, null);
+    if(LAN.active && LAN.role === 'host') lanBroadcastSoon();
+  };
+  const bq = $('#btn-unload');
+  if(bq) bq.onclick = () => {
+    if(LAN.active && LAN.role === 'guest'){ lanSend({ t:'unload' }); return; }
+    tryUnloadSelected();
     if(LAN.active && LAN.role === 'host') lanBroadcastSoon();
   };
   renderLog();
@@ -3529,17 +3581,21 @@ function renderBoard(){
     else if(c.biome === 'D') tip.push('沙漠地带');
     else if(c.biome === 'R') tip.push('热带丛林');
     else if(c.biome === 'T') tip.push('苔原冰原');
+    if(S.normal){
+      if(isNormalFrontRow(c.r)) tip.push('前线 · 无主地带，清空敌军后上前即占领');
+      else tip.push('玩家' + (c.r >= 1 ? '1' : '2') + ' 支援阵线');
+    }
     if(hqP) tip.push(FACTIONS[hqP.fac].name + '总部 ' + Math.max(0, hqP.hp) + '/' + hqP.maxHp);
     else if(c.owner !== null) tip.push(S.players[c.owner].name + ' 领地');
     else if(!isMountain(c) && !isWater(c)) tip.push('无主地带');
     if(c.unit){
       const u = S.units.get(c.unit);
-      if(u) tip.push(KIND_NAME[kindOf(u)] + ' ' + u.name + ' 攻' + comboAtk(u) + '/防' + shipHpTotal(u) + ' 射程' + rangeOf(u) + (u.cargo ? ' · 搭载 ' + u.cargo.name : '') + (u.doom ? ' · ☠ 回合结束时消灭' : ''));
+      if(u) tip.push(KIND_NAME[kindOf(u)] + ' ' + u.name + ' 攻' + comboAtk(u) + '/防' + shipHpTotal(u) + ' ' + rngKind(u) + (u.cargo ? ' · 搭载 ' + u.cargo.name : '') + (u.doom ? ' · ☠ 回合结束时消灭' : ''));
     }
 
     s += '<g class="' + cls + '" data-key="' + k + '">';
     s += '<title>' + esc(tip.join(' · ')) + '</title>';
-    s += '<polygon points="' + hexPoints(px.x, px.y, SZ * 0.95) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>';
+    s += cellShape(px.x, px.y, (S.normal ? NORMAL_SQ * 0.5 : SZ * 0.95), 'fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"');
 
     if(isWater(c) && !c.unit && (!S.world || worldCoastal(c))){
       const wy = px.y + SZ * 0.22;
@@ -3573,7 +3629,7 @@ function renderBoard(){
         const col = pcolor(S.players[u.owner]);
         const nm = shortName(u.name);
         const gd = u.guard;
-        s += '<polygon points="' + hexPoints(px.x, px.y, SZ * 0.74) + '" fill="' + rgba(col, 0.94) + '" stroke="' + (gd ? '#ffd166' : '#070c0f') + '" stroke-width="' + (gd ? 2.8 : 1.6) + '"/>';
+        s += cellShape(px.x, px.y, (S.normal ? NORMAL_SQ * 0.40 : SZ * 0.74), 'fill="' + rgba(col, 0.94) + '" stroke="' + (gd ? '#ffd166' : '#070c0f') + '" stroke-width="' + (gd ? 2.8 : 1.6) + '"');
         s += '<text class="u-name" x="' + px.x + '" y="' + (px.y - SZ * 0.17) + '" text-anchor="middle" dominant-baseline="middle">' + esc(nm) + '</text>';
         s += '<text class="u-stat" x="' + (px.x - SZ * 0.30) + '" y="' + (px.y + SZ * 0.40) + '" text-anchor="middle" fill="#ffd9a0">' + comboAtk(u) + '</text>';
         s += '<text class="u-stat" x="' + (px.x + SZ * 0.30) + '" y="' + (px.y + SZ * 0.40) + '" text-anchor="middle" fill="' + (u.hp < u.hpMax ? '#ff9b8c' : '#f2e6cd') + '">' + shipHpTotal(u) + '</text>';
@@ -3594,21 +3650,35 @@ function renderBoard(){
           s += '<text class="hq-cn" x="' + (px.x + SZ * 0.52) + '" y="' + (px.y - SZ * 0.52) + '" text-anchor="middle" dominant-baseline="middle">' + Math.max(0, hqP.hp) + '</text>';
         }
         if(u.hasMoved && u.hasAttacked){
-          s += '<polygon points="' + hexPoints(px.x, px.y, SZ * 0.74) + '" fill="rgba(0,0,0,0.30)"/>';
+          s += cellShape(px.x, px.y, (S.normal ? NORMAL_SQ * 0.40 : SZ * 0.74), 'fill="rgba(0,0,0,0.30)"');
         }
       }
     }
     if(cityHere && c.unit){
       const ccx = (cityHere.owner !== null && cityHere.owner !== undefined && S.players[cityHere.owner]) ? pcolor(S.players[cityHere.owner]) : '#8a7a5c';
-      s += '<polygon points="' + hexPoints(px.x, px.y, SZ * 0.88) + '" fill="none" stroke="' + ccx + '" stroke-width="2.4" stroke-dasharray="6 4" stroke-linejoin="round"/>';
+      s += cellShape(px.x, px.y, (S.normal ? NORMAL_SQ * 0.47 : SZ * 0.88), 'fill="none" stroke="' + ccx + '" stroke-width="2.4" stroke-dasharray="6 4" stroke-linejoin="round"');
       const bx = px.x - SZ * 0.46, by = px.y - SZ * 0.40;
       s += '<circle cx="' + bx + '" cy="' + by + '" r="' + (SZ * 0.34) + '" fill="#efe5cf" stroke="' + ccx + '" stroke-width="2"/>';
       s += cityIcon(bx, by, SZ * 0.128, ccx, false);
     }
     if(hqP){
-      s += '<polygon points="' + hexPoints(px.x, px.y, SZ * 0.95) + '" fill="none" stroke="' + pcolor(hqP) + '" stroke-width="2.4" stroke-linejoin="round"/>';
+      s += cellShape(px.x, px.y, (S.normal ? NORMAL_SQ * 0.5 : SZ * 0.95), 'fill="none" stroke="' + pcolor(hqP) + '" stroke-width="2.4" stroke-linejoin="round"');
     }
     s += '</g>';
+  }
+  /* 普通模式：三行的左侧行标（玩家2支援阵线 / 前线 / 玩家1支援阵线） */
+  if(S.normal){
+    const p1 = S.players[1], p0 = S.players[0];
+    const rowsLbl = [
+      [-1, (p1 ? p1.name : '玩家2') + ' 支援阵线', (p1 ? pcolor(p1) : '#e6d6a8')],
+      [0, '前 线', '#e6d6a8'],
+      [1, (p0 ? p0.name : '玩家1') + ' 支援阵线', (p0 ? pcolor(p0) : '#e6d6a8')]
+    ];
+    for(const rl of rowsLbl){
+      const pxy = hexPixel(NORMAL_Q0, rl[0]);
+      s += '<text x="' + (pxy.x - NORMAL_SQ * 0.55) + '" y="' + pxy.y + '" text-anchor="end" dominant-baseline="middle" fill="' + rl[2]
+        + '" style="font-size:9px;font-weight:700;letter-spacing:1px;paint-order:stroke;stroke:rgba(8,12,10,.85);stroke-width:3px">' + esc(rl[1]) + '</text>';
+    }
   }
   /* 城市标签：拨钮式胶囊框（阵营色轨道 + 右侧圆形血钮） */
   for(const city of cityList()){
@@ -3618,7 +3688,7 @@ function renderBoard(){
     const label = (city.taken && owner) ? owner.name : city.name;
     const hpv = Math.max(0, cityHp(city));
     const H = SZ * 0.74, W = SZ * 2.30, R = H / 2;
-    const cy = px.y - SZ * 1.34;
+    const cy = px.y + ((S.normal && city.hq && city.r > 0) ? SZ * 1.34 : -SZ * 1.34);   // 普通模式玩家1总部胶囊放下方，避免挡住前线格
     const x0 = px.x - W / 2, y0 = cy - R;
     const kr = R - SZ * 0.07;
     const kx = x0 + W - R;
@@ -3666,7 +3736,7 @@ function renderHand(){
     if(isUnit){
       const kd = kindOfCard(c);
       h += '<div class="c-stats"><span>攻 ' + c.atk + '</span><span>防 ' + c.hp + '</span>'
-        + '<span class="rng">' + KIND_NAME[kd] + ' · 射程 ' + (KIND_RANGE[kd] || 1) + '</span></div>';
+        + '<span class="rng">' + KIND_NAME[kd] + ' · ' + (KIND_RANGE[kd] > 1 ? '远程' : '近战') + '</span></div>';
     }
     h += '<div class="c-text">' + esc(c.text) + '</div></div>';
   });
@@ -3930,6 +4000,7 @@ function reachable(u){
     if(!c) return false;
     if(c.unit && c.unit !== u.uid) return false;
     if(hqOwnerAt(c.q, c.r)) return false;
+    if(S.normal && isNormalFrontRow(c.r) && normalFrontHasEnemyOf(u.owner)) return false;   // 前线有敌军，先清空才能上前
     if(kind === 'air') return !isSnow(c);                    // 空军可停在山脉与水面，雪山不行
     if(kind === 'para') return !isSnow(c);                   // 空降兵可在山地、河流、湖泊与海洋上移动，雪山不行
     if(kind === 'ship') return isWater(c);                   // 舰船只能在水面航行
@@ -3965,7 +4036,7 @@ function reachable(u){
   } else {
     const steps = moveSteps(1);
     if(steps <= 1){
-      for(const d of DIRS){
+      for(const d of cellDirs()){
         const c = S.cells.get(hexKey(u.q + d[0], u.r + d[1]));
         if(okCell(c)) res.add(hexKey(c.q, c.r));
       }
@@ -3976,7 +4047,7 @@ function reachable(u){
       for(let step = 0; step < steps && frontier.length; step++){
         const next = [];
         for(const cur of frontier){
-          for(const d of DIRS){
+          for(const d of cellDirs()){
             const c = S.cells.get(hexKey(cur.q + d[0], cur.r + d[1]));
             if(!c) continue;
             const k = hexKey(c.q, c.r);
@@ -3991,7 +4062,7 @@ function reachable(u){
   }
   return res;
 }
-/* 射程内是否有敌方守护单位（用于提示） */
+/* 攻击范围内是否有敌方守护单位（用于提示） */
 function guardInRange(u){
   const rg = rangeOf(u);
   for(const c of S.cells.values()){
@@ -4019,7 +4090,7 @@ function attackTargets(u){
     }
   }
   const set = new Set();
-  /* 守护：射程内有敌方守护单位时，只能先攻击守护单位（无视其身后的其他单位与总部） */
+  /* 守护：攻击范围内有敌方守护单位时，只能先攻击守护单位（无视其身后的其他单位与总部） */
   if(guards.length){
     for(const c of guards) set.add(hexKey(c.q, c.r));
     return set;
@@ -4084,7 +4155,11 @@ function computeTargets(){
       for(const c of S.cells.values()){
         if(c.unit || hqOwnerAt(c.q, c.r)) continue;
         if(kind === 'ship'){
-          if(shipPortOk(cur, c) && !nearEnemyHQ(c, cur.id)) UI.deploy.add(hexKey(c.q, c.r));   // 舰船只能下在港口水域
+          if(!S.normal && shipPortOk(cur, c) && !nearEnemyHQ(c, cur.id)) UI.deploy.add(hexKey(c.q, c.r));   // 舰船只能下在港口水域
+        } else if(S.normal){
+          if(!c.unit && !cityAt(c.q, c.r) && normalCellInSupport(c, cur.id)){
+            UI.deploy.add(hexKey(c.q, c.r));                                          // 普通模式：只能部署在己方支援阵线的空地
+          }
         } else if(kind === 'air' || kind === 'para'){
           if(c.owner === cur.id && !isSnow(c) && ring.has(hexKey(c.q, c.r)) && !cityAt(c.q, c.r)){
             UI.deploy.add(hexKey(c.q, c.r));                                          // 空军/空降兵可部署在己方城市周围一圈的己方领地（含山地与海域）
@@ -4147,7 +4222,8 @@ function makeUnit(p, card, q, r){
   return u;
 }
 function findSpawnCell(p){
-  const owned = [...S.cells.values()].filter(c => c.owner === p.id && !c.unit && !hqOwnerAt(c.q, c.r) && !isMountain(c) && !isWater(c));
+  const owned = [...S.cells.values()].filter(c => !c.unit && !hqOwnerAt(c.q, c.r) && !isMountain(c) && !isWater(c)
+    && (S.normal ? (normalCellInSupport(c, p.id) && !cityAt(c.q, c.r)) : c.owner === p.id));
   const anchor = p.hq || S.cells.get(hexKey(0, 0)) || owned[0];
   owned.sort((a, b) => hexDist(a, anchor) - hexDist(b, anchor));
   return owned[0] || null;
@@ -4427,9 +4503,13 @@ function doDeploy(p, idx, c){
   const kind = kindOfCard(card);
   if(c.unit || hqOwnerAt(c.q, c.r)){ toast('该格已有单位或总部', true); return; }
   if(kind === 'ship'){
+    if(S && S.normal){ toast('普通模式没有海域，舰船无法部署', true); return; }
     if(!isWater(c)){ toast('舰船只能部署在水域格上', true); return; }
     if(!shipPortOk(p, c)){ toast('舰船只能部署在己方总部或城市相邻的海域', true); return; }
     if(nearEnemyHQ(c, p.id)){ toast('不能贴着敌方总部下水', true); return; }
+  } else if(S && S.normal){
+    if(!normalCellInSupport(c, p.id)){ toast('普通模式只能部署在己方支援阵线的空地', true); return; }
+    if(cityAt(c.q, c.r)){ toast('城市格不能部署单位', true); return; }
   } else {
     if(kind === 'air' || kind === 'para'){
       if(c.owner !== p.id || isSnow(c)){ toast((kind === 'air' ? '空军' : '空降兵') + '只能部署在己方领地（含山地与海域，雪山不可部署）', true); return; }
@@ -4468,6 +4548,8 @@ function doMove(u, c){
     cap = '，停在水域';
   } else if(isMountain(c)){
     cap = '，停在山脉上空';
+  } else if(S.normal){
+    if(isNormalFrontRow(c.r)){ c.owner = p.id; cap = '，占领前线'; }   // 普通模式只占领前线，支援阵线不设领地
   } else if(c.owner !== p.id){
     c.owner = p.id; cap = '，占领该格';
   }
@@ -4752,7 +4834,7 @@ function _onCellClick(key){
     const card = cardById(id);
     if(card.type === 'unit'){
       if(UI.deploy.has(key)){ doDeploy(cur, UI.card, c); return; }
-      toast(kindOfCard(card) === 'ship' ? '请点击高亮的水域格部署舰船' : '请点击高亮的己方空地部署（拥有领地才能部署）', true);
+      toast(kindOfCard(card) === 'ship' ? (S.normal ? '普通模式没有海域，舰船无法部署' : '请点击高亮的水域格部署舰船') : '请点击高亮的己方空地部署（拥有领地才能部署）', true);
       return;
     }
     if(UI.order.has(key)){ doOrder(cur, UI.card, c); return; }
@@ -4776,8 +4858,8 @@ function _onCellClick(key){
       }
       if(t){
         const g = (!u.hasMoved && !u.hasAttacked && hexDist(u, c) <= rangeOf(u)) ? guardInRange(u) : null;
-        toast(g ? '「守护」单位挡在射程里，须先击败「' + g.name + '」（金边单位）'
-                : '敌方单位：先用射程内单位攻击它', true);
+        toast(g ? '「守护」单位挡在攻击范围内，须先击败「' + g.name + '」（金边单位）'
+                : '敌方单位：先用攻击范围内单位攻击它', true);
         return;
       }
     }
@@ -4794,7 +4876,7 @@ function _onCellClick(key){
         const me = S.units.get(UI.sel);
         if(me && me.hasMoved){ toast('该单位本回合已移动，不能再攻击', true); return; }
         if(me && me.hasAttacked){ toast('该单位本回合已攻击', true); return; }
-        toast('先用射程内的单位攻击它', true); return;
+        toast('先用攻击范围内的单位攻击它', true); return;
       }
       toast('这是敌方单位，鼠标停留可查看它的技能', true);
     }
@@ -5022,7 +5104,7 @@ function openSession(){
 function cardBrief(c){
   if(c.type === 'order') return '指令 · 费用 ' + c.cost;
   const kd = kindOfCard(c);
-  return '攻 ' + c.atk + ' · 防 ' + c.hp + ' · ' + KIND_NAME[kd] + ' 射程 ' + (KIND_RANGE[kd] || 1) + ' · 移动 ' + KIND_MOVE[kd] + ' · 行动 ' + (c.op || 1);
+  return '攻 ' + c.atk + ' · 防 ' + c.hp + ' · ' + KIND_NAME[kd] + ' ' + (KIND_RANGE[kd] > 1 ? '远程' : '近战') + ' · 移动 ' + KIND_MOVE[kd] + ' · 行动 ' + (c.op || 1);
 }
 
 function openPool(){
@@ -5146,6 +5228,7 @@ function saveData(){
   const data = {
     v:5,
     world:!!S.world,
+    normal:!!S.normal,
     mapKey:S.mapKey || 'world2',
     era:S.era || 'standard',
     radius:S.radius,
@@ -5232,7 +5315,7 @@ function mapSig(data){
     const c = data.cells[i];
     parts[i] = c.q + ',' + c.r + ',' + c.t + ',' + (c.g ? 1 : 0) + ',' + (c.rv ? 1 : 0) + ',' + (c.s ? 1 : 0);
   }
-  return (data.radius || 9) + '|' + data.cells.length + '|' + parts.join(';');
+  return (data.normal ? 'n' : '') + (data.radius || 9) + '|' + data.cells.length + '|' + parts.join(';');
 }
 function migrateCities(){
   if(!S || !S.players) return;
@@ -5269,11 +5352,12 @@ function loadGame(data, silent){
   }
   S = {
     world:!!data.world,
+    normal:!!data.normal,
     mapKey:data.mapKey || 'world2',
     era:data.era || 'standard',
-    radius:data.radius || 9,
+    radius:data.normal ? 0 : (data.radius || 9),
     deckSize:data.deckSize || 60,
-    extent:data.world ? cellExtent(cells) : null,
+    extent:(data.world || data.normal) ? cellExtent(cells) : null,
     cells,
     players:data.players,
     units:new Map(),
@@ -5541,7 +5625,7 @@ function lanStartHost(){
   lanStopPoll();
   LAN.connected = false; LAN.overShown = false;
   LAN.v = 0; LAN.mapSent = {};
-  const count = Math.max(2, Math.min(6, LAN.size || setup.count || 2));
+  const count = setup.normal ? 2 : Math.max(2, Math.min(6, LAN.size || setup.count || 2));
   setup.count = count;
   try{
     const me = currentUser();
@@ -5555,7 +5639,7 @@ function lanStartHost(){
       seats.push({ account:null, deck:null, fac:gf, city:(setup.world ? (gs.city || null) : null) });
     }
     newGame({
-      count:count, hp:setup.hp, radius:setup.side - 1, world:!!setup.world, mapKey:setup.mapKey, deckSize:setup.deck, seats:seats, era:setup.era
+      count:count, hp:setup.hp, radius:setup.side - 1, world:!!setup.world, normal:!!setup.normal, mapKey:setup.mapKey, deckSize:setup.deck, seats:seats, era:setup.era
     });
     S.order = Array.from({ length:count }, (_, i) => i);
     S.turnIndex = 0;
@@ -5705,6 +5789,12 @@ function lanHostMsg(m){
     lanBroadcastSoon();
     return;
   }
+  if(m.t === 'unload'){
+    if(S.turnIndex !== seat) return;
+    tryUnloadSelected();
+    lanBroadcastSoon();
+    return;
+  }
   if(m.t === 'use'){
     if(S.turnIndex !== seat || UI.card === null) return;
     const p = S.players[seat];
@@ -5823,12 +5913,13 @@ async function startGameFlow(){
 }
 
 /* ---------------------- 开局设置 ---------------------- */
-const setup = { count:2, hp:20, deck:60, side:15, world:false, mapKey:'world2', era:'standard', seats:[{account:null,deck:null,fac:'de',city:null},{account:null,deck:null,fac:'uk',city:null}] };
+const setup = { count:2, hp:20, deck:60, side:15, world:false, normal:false, mapKey:'world2', era:'standard', seats:[{account:null,deck:null,fac:'de',city:null},{account:null,deck:null,fac:'uk',city:null}] };
 
 function renderSetup(){
   let h = '';
   for(let n = 2; n <= 6; n++){
-    h += '<button data-count="' + n + '" class="' + (setup.count === n ? 'on' : '') + '">' + n + ' 人</button>';
+    h += '<button data-count="' + n + '" class="' + (setup.count === n ? 'on' : '') + '"'
+      + (setup.normal ? ' disabled style="opacity:.4"' : '') + '>' + n + ' 人</button>';
   }
   $('#seg-count').innerHTML = h;
 
@@ -5844,11 +5935,14 @@ function renderSetup(){
   $('#deck-range').style.opacity = setup.world ? '0.45' : '1';
 
   h = '';
-  h += '<button data-mode="0" class="' + (!setup.world ? 'on' : '') + '">标准六边形</button>';
+  h += '<button data-mode="0" class="' + (!setup.world && !setup.normal ? 'on' : '') + '">标准六边形</button>';
+  h += '<button data-mode="n" class="' + (setup.normal ? 'on' : '') + '">普通模式</button>';
   h += '<button data-mode="1" class="' + (setup.world && setup.mapKey === 'world1' ? 'on' : '') + '">World1 世界地图</button>';
   h += '<button data-mode="2" class="' + (setup.world && setup.mapKey === 'world2' ? 'on' : '') + '">World2 世界地图</button>';
   $('#seg-mode').innerHTML = h;
-  $('#mode-hint').textContent = !setup.world
+  $('#mode-hint').textContent = setup.normal
+    ? '普通模式：单元格为正方形，总共三行（上方玩家2支援阵线、中间前线、下方玩家1支援阵线，每行 11 格，共 33 格），固定 2 人对战，无山脉水域。开局可在己方支援阵线任意一格部署单位；支援阵线没有领地，前线为无主地带，清空前线敌军后上前即占领。'
+    : !setup.world
     ? '标准模式：正六边形地图，按人数随机生成山脉与水域。'
     : setup.mapKey === 'world1'
       ? 'World1：111×62 格真实海岸线，格林尼治经线居中（大西洋在地图中部，太平洋在两侧接缝处），含南极洲与山脉、雪山、河流、沙漠、丛林、苔原。每人牌堆固定 160 张，抽空不扣血，弃牌堆自动洗回；每个席位可在下方自选大本营城市（即国家），不选则按阵营自动落位。'
@@ -5864,12 +5958,14 @@ function renderSetup(){
   h = '';
   for(const s of [6,10,15,18]){
     h += '<button data-side="' + s + '" class="' + (setup.side === s ? 'on' : '') + '"'
-      + (setup.world ? ' disabled style="opacity:.4"' : '') + '>每边 ' + s + ' 格</button>';
+      + (setup.world || setup.normal ? ' disabled style="opacity:.4"' : '') + '>每边 ' + s + ' 格</button>';
   }
   $('#seg-size').innerHTML = h;
   const R = setup.side - 1;
   const total = 3 * R * (R + 1) + 1;
-  if(setup.world){
+  if(setup.normal){
+    $('#size-hint').textContent = '普通模式固定三行正方形网格：上方玩家2支援阵线、中间前线、下方玩家1支援阵线，每行 11 格，共 33 格。此处的边长设置不生效。';
+  } else if(setup.world){
     $('#size-hint').textContent = 'World 模式固定使用世界地图（111 列 × 62 行，约 6900 格，含南极洲），此处的边长设置不生效。';
   } else {
   $('#size-hint').textContent = '正六边形地图，半径 ' + R + ' 圈，共 ' + total + ' 格。每回合开局镜头会自动移到当前玩家大本营。'
@@ -5928,10 +6024,17 @@ function renderSetup(){
     b.onclick = () => { setup.hp = parseInt(b.dataset.hp, 10); renderSetup(); };
   });
   $('#seg-size').querySelectorAll('button').forEach(b => {
-    b.onclick = () => { if(setup.world) return; setup.side = parseInt(b.dataset.size || b.dataset.side, 10); renderSetup(); };
+    b.onclick = () => { if(setup.world || setup.normal) return; setup.side = parseInt(b.dataset.size || b.dataset.side, 10); renderSetup(); };
   });
   $('#seg-mode').querySelectorAll('button').forEach(b => {
-    b.onclick = () => { setup.world = b.dataset.mode !== '0'; setup.mapKey = b.dataset.mode === '1' ? 'world1' : 'world2'; renderSetup(); };
+    b.onclick = () => {
+      const m = b.dataset.mode;
+      setup.normal = m === 'n';
+      setup.world = m === '1' || m === '2';
+      if(setup.normal) setup.count = 2;
+      setup.mapKey = m === '1' ? 'world1' : 'world2';
+      renderSetup();
+    };
   });
   $('#seg-era').querySelectorAll('button').forEach(b => {
     b.onclick = () => { setup.era = b.dataset.era; renderSetup(); };
@@ -5972,6 +6075,7 @@ function openRules(){
   ov.innerHTML = '<div class="modal modal-wide"><h3>规 则 说 明</h3><div class="rules">'
     + '<h4>一、开局</h4><ul>'
     + '<li>2–6 人同屏对战，可选择总部血量、牌堆张数（50–60）与地图边长（每边 6 / 10 / 15 / 18 格）。</li>'
+    + '<li><b>普通模式</b>：单元格为<b>正方形</b>，总共<b>三行</b>（每行 11 格，共 33 格）——上方一行为玩家2支援阵线、中间一行为<b>前线</b>、下方一行为玩家1支援阵线；固定 2 人对战，无山脉与水域。开局可在己方支援阵线任意一格部署单位；支援阵线没有领地，前线为无主地带，清空前线敌军后上前即占领。此模式不使用开拓者（卡组中的开拓者会自动换成同阵营其他卡）。</li>'
     + '<li>地图由正六边形铺成。各人总部<b>随机落位</b>，任意两个总部间距不小于 5 格；总部及其周围 6 格为初始领地（含周围的山地与海域），其余为无主地带。</li>'
     + '<li>地图按人数与规模生成<b>山脉</b>：2 人一条山脊；3–4 人一条主脊加 1–2 条分岔；5–6 人两条。山脊蜿蜒横贯全图，中段留出 1–2 格<b>山口</b>供地面部队通行，山体约 5% 为<b>雪山</b>。各人总部通常分处山脊两侧。</li>'
     + '<li>同时生成 1–3 片<b>水域</b>，分为<b>河流</b>（浅水）与<b>湖泊</b>（深水）。</li>'
@@ -5993,14 +6097,14 @@ function openRules(){
     + '<li>指挥点不足会提示并拒绝操作；指挥点归零或点「结束回合」后轮到下一位。</li>'
     + '</ul>'
     + '<h4>四、移动与战斗</h4><ul>'
-    + '<li><b>步兵、炮兵</b>一步一格，不能踏入山脉与湖泊，可涉过河流浅水；<b>空军</b>一步 1–2 格，山脉与水面都能越过并停留；<b>空降兵</b>一步一格，可在山地、河流、湖泊与海洋上移动并停留（雪山除外）；<b>舰船</b>在海上一次最多航行 5 格（沿水面逐格推进，不能上陆，不能穿过敌方单位与敌方总部）。舰船可搭载 1 个单位：靠岸（与陆地相邻）时，选中舰船后点击相邻己方单位即可装载；搭载后共同攻击（舰船攻击力 + 搭载单位攻击力），受到的伤害先由搭载单位承担，搭载单位被毁后才伤及舰船；选中舰船按 <b>E</b> 让搭载单位脱离（飞机可在相邻水面或山脉上空脱离）。移动消耗「行动」花费，<b>移动过的单位本回合不能再攻击</b>。</li>'
-    + '<li>射程：<b>步兵 1 格、舰船 1 格、空军 2 格、炮兵 4 格</b>，攻击同样消耗「行动」花费。</li>'
+    + '<li><b>步兵、炮兵</b>一步一格，不能踏入山脉与湖泊，可涉过河流浅水；<b>空军</b>一步 1–2 格，山脉与水面都能越过并停留；<b>空降兵</b>一步一格，可在山地、河流、湖泊与海洋上移动并停留（雪山除外）；<b>舰船</b>在海上一次最多航行 5 格（沿水面逐格推进，不能上陆，不能穿过敌方单位与敌方总部）。舰船可搭载 1 个单位：靠岸（与陆地相邻）时，选中舰船后点击相邻己方单位即可装载；搭载后共同攻击（舰船攻击力 + 搭载单位攻击力），受到的伤害先由搭载单位承担，搭载单位被毁后才伤及舰船；选中舰船后点信息栏里的<b>「脱离」</b>按钮让搭载单位脱离（飞机可在相邻水面或山脉上空脱离）。移动消耗「行动」花费，<b>移动过的单位本回合不能再攻击</b>。</li>'
+    + '<li>攻击距离只分两类：<b>近战</b>（步兵、舰船，攻击相邻格）与<b>远程</b>（空军、炮兵，可隔格打击），攻击同样消耗「行动」花费。</li>'
     + '<li>步兵与舰船互攻时双方按攻击力同时造成伤害（重甲减免）；空军与炮兵攻击<b>不受反击</b>；攻击总部不还手。</li>'
     + '<li>前进格若有敌方单位须先消灭，有友方单位须先移开；总部格不可进入。</li>'
-    + '<li>点击己方单位可查看攻击、防御、射程与技能；鼠标停在敌方单位上可查看其技能。</li>'
+    + '<li>点击己方单位可查看攻击、防御、近战/远程与技能；鼠标停在敌方单位上可查看其技能。</li>'
     + '<li>视野操作：按住鼠标左键拖动平移，滚轮或双指缩放，右下角 +/− 与 ◎（回到自己总部）。</li>'
     + '<li><b>World 世界地图</b>：开局界面把「地图模式」切到 World，即得到 111 列 × 62 行、约 6900 格（含南极洲）的六边形世界图，按真实经纬度铺出各大洲与海洋，并区分山脉、雪山、河流、沙漠、丛林、苔原。地图以<b>白令海峡</b>为横向中心（太平洋完整居中），太平洋上散布夏威夷、阿留申、中途岛、关岛、斐济、塔希提等岛屿；大本营落在各阵营的二战名城（柏林、伦敦、北平、南京、东京、华盛顿…）。<b>国家可自由选择</b>：每个席位都能在开局界面单独指定大本营城市（共 20 座二战名城，德/英/中共/中央/日/美及莫斯科、布宜诺斯艾利斯等中立城市），同一座城不可重复，不指定则按阵营自动落位。牌堆固定 160 张，抽空时自动把弃牌堆洗回，弃牌堆也空了就重新备牌，不扣血也不会崩盘。</li>'
-    + '<li><b>守护</b>：射程内有敌方守护单位时只能先攻击它；总部相邻格有敌方守护单位时无法直接攻击总部。</li>'
+    + '<li><b>守护</b>：攻击范围内有敌方守护单位时只能先攻击它；总部相邻格有敌方守护单位时无法直接攻击总部。</li>'
     + '<li><b>舰船</b>只能部署在<b>己方总部或城市相邻的空海域</b>（内陆阵营没有任何港口时，改在己方沿海领地相邻海域下水），且不能贴着敌方总部下水。</li>'
     + '<li><b>城市</b>：每名玩家开局的总部就是第一座城市，名称取自该阵营的二战名城（德「柏林」、英「伦敦」、中共「延安」、中央「重庆」、日「东京」、美「华盛顿」）。城市上方半格有深褐色悬浮球，显示城市名与剩余血量，文字用所属玩家的阵营颜色。</li>'
     + '<li><b>部署范围</b>：步兵/炮兵只能部署在己方城市（含总部）周围一圈的己方陆地空地；空军与空降兵可部署在己方城市周围一圈的己方领地（含山地与海域上空，雪山除外）；舰船只能部署在总部或城市相邻的海域。</li>'
@@ -6013,9 +6117,9 @@ function openRules(){
     + '<li><b>部署</b>：单位进场时立即结算一次（如「部署：对一个单位造成 2 点伤害」）。</li>'
     + '<li><b>亡计</b>：该单位被消灭时结算（如「亡计：对敌方总部造成 3 点伤害」）。</li>'
     + '<li><b>闪击</b>：进场当回合即可行动。</li>'
-    + '<li><b>守护</b>：射程内存在敌方守护单位时，只能先攻击守护单位（金色描边标记）。</li>'
+    + '<li><b>守护</b>：攻击范围内存在敌方守护单位时，只能先攻击守护单位（金色描边标记）。</li>'
     + '<li><b>重甲 N</b>：每次受到伤害减少 N 点（最低 0）。</li>'
-    + '<li><b>烟幕</b>：该单位行动前不能被攻击，行动后解除（指令不受烟幕限制，可直接指定）；炮兵多为远程（射程 4 格）加烟幕。</li>'
+    + '<li><b>烟幕</b>：该单位行动前不能被攻击，行动后解除（指令不受烟幕限制，可直接指定）；炮兵多为远程加烟幕。</li>'
     + '<li><b>伏击</b>：被近战攻击时先手反击；若反击打死攻击者，自身不受伤害。</li>'
     + '<li><b>动员</b>：己方回合结束时该单位 +1/+1。</li>'
     + '<li><b>开拓者</b>（部署 1、行动 0、0 攻 8 防、步兵）：每个卡组固定 3 张（World 地图 8 张）。选中后点「建立城市」即可在它所在格建城，条件是与所有已有城市格距 ≥5、且周围一圈没有敌方领土；新城市血量 = 总部血量的一半，并自动取名（如「汉堡」「曼彻斯特」），城市及其周围 6 格并入己方领地。建城后开拓者并入城市。World 地图中：总部周围一圈没有陆地领土（如东京）时，8 张开拓者全部换为<b>开拓空降兵</b>（空降兵：攻防、行动、部署费用与开拓者相同，可在山地、河流、湖泊与海洋上移动和停留，同样可以建立城市）；总部为悉尼、雅加达时为 4 张开拓者 + 4 张开拓空降兵；任何总部都保证前 5 回合内抽到 1 张开拓者（普通或空降兵）。标准六边形地图为 3 张普通开拓者，不受此影响。</li>'
@@ -6025,7 +6129,7 @@ function openRules(){
     + '<li>总部血量归零即阵亡，其全部领地归造成最后一击的玩家，其余玩家转为观战。</li>'
     + '<li>仅剩一名存活玩家时获胜，播放胜利动画后返回主界面。</li>'
     + '<li>菜单中可存档（.save 文件）、读档续局、向指定玩家投降（领地与卡牌移交对方）。</li>'
-    + '<li>快捷键：1~9 选中对应编号的手牌，0 结束回合，E 让选中舰船的搭载单位脱离，Esc 取消选择。</li>'
+    + '<li>快捷键：1~9 选中对应编号的手牌，0 结束回合，Esc 取消选择。</li>'
     + '<li>自动存档：对局中会持续记录进度，刷新、关掉标签页或断电重开后重新打开本页，会直接回到原战场（同一标签页内刷新自动进入；新开标签页可在主菜单点「继续上局」）。</li>'
     + '</ul>'
     + '</div><div class="row-btns"><button class="btn btn-primary" id="rules-ok">知道了</button></div></div>';
@@ -6070,7 +6174,7 @@ function init(){
   $('#btn-start').onclick = () => {
     if(LAN.active){ toast('内网对局请等待房主开局，或先关闭内网房间', true); return; }
     newGame({
-      count:setup.count, hp:setup.hp, radius:setup.side - 1, world:!!setup.world, mapKey:setup.mapKey, era:setup.era,
+      count:setup.count, hp:setup.hp, radius:setup.side - 1, world:!!setup.world, normal:!!setup.normal, mapKey:setup.mapKey, era:setup.era,
       deckSize:setup.deck, seats:setup.seats.map(s => ({ account:s.account, deck:s.deck, fac:s.fac, city:(setup.world ? (s.city || null) : null) }))
     });
     startGameFlow();
@@ -6200,13 +6304,6 @@ function init(){
       if(!S || S.over || overlayOpen()) return;
       e.preventDefault();
       endTurn();
-      return;
-    }
-    if((e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.metaKey && !e.altKey){
-      const te = ((document.activeElement && document.activeElement.tagName) || '').toUpperCase();
-      if(te === 'INPUT' || te === 'TEXTAREA' || te === 'SELECT') return;
-      if(!S || S.over || overlayOpen()) return;
-      if(tryUnloadSelected()){ e.preventDefault(); }
       return;
     }
     if(e.key === 'Escape'){
